@@ -48,34 +48,31 @@ export default function Hero() {
             {/* Image 1: Phenolic Tags (Larger, back) */}
             <div className="absolute top-[0%] left-[5%] w-3/5 h-3/5 sm:w-7/12 sm:h-7/12 md:w-3/5 md:h-3/5 transform -rotate-6 transition-all duration-500 ease-out group-hover:rotate-[-8deg] group-hover:scale-105 shadow-2xl rounded-lg overflow-hidden">
               <Image
-                src="/images/hero-phenolic-tags.jpg"
+                src="/images/hero-phenolic-tags.png"
                 alt="Engraved Phenolic Tags"
                 layout="fill"
                 objectFit="cover"
                 className="bg-printibay-gray-medium"
-                query="Close-up of industrial engraved phenolic tags, metallic and durable, on a clean background with slight texture"
               />
             </div>
             {/* Image 2: Vehicle Wrap (Medium, middle) */}
             <div className="absolute bottom-[5%] right-[0%] w-7/12 h-7/12 sm:w-3/5 sm:h-3/5 md:w-7/12 md:h-7/12 transform rotate-4 transition-all duration-500 ease-out group-hover:rotate-[6deg] group-hover:scale-105 z-10 shadow-2xl rounded-lg overflow-hidden">
               <Image
-                src="/images/hero-vehicle-wrap.jpg"
+                src="/images/hero-vehicle-wrap.png"
                 alt="Commercial Vehicle Wrap"
                 layout="fill"
                 objectFit="cover"
                 className="bg-printibay-gray-medium"
-                query="Dynamic shot of a commercial van with a vibrant, modern full vehicle wrap design featuring orange and charcoal graphics"
               />
             </div>
             {/* Image 3: Acrylic Boards (Smaller, front) */}
             <div className="absolute top-[20%] right-[20%] w-2/5 h-2/5 sm:w-1/3 sm:h-1/3 md:w-5/12 md:h-5/12 transform rotate-12 transition-all duration-500 ease-out group-hover:rotate-[15deg] group-hover:scale-110 z-20 shadow-2xl rounded-lg overflow-hidden">
               <Image
-                src="/images/hero-acrylic-signage.jpg"
+                src="/images/hero-acrylic-signage.png"
                 alt="Custom Acrylic Signage"
                 layout="fill"
                 objectFit="cover"
                 className="bg-printibay-gray-medium"
-                query="Sleek custom acrylic office signage with 3D lettering, mounted on a textured wall, modern design"
               />
             </div>
           </div>

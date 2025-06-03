@@ -28,7 +28,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 1,
     name: "Industrial Phenolic Tag",
     category: "Phenolic Tags",
-    image: "/placeholder.svg?height=300&width=400&text=Phenolic+Tag",
+    image: "/images/products-page/industrial-phenolic-tag.png",
     materials: ["Phenolic Resin", "Engraved"],
     description: "Durable, custom-engraved tags for harsh industrial environments.",
     size: "normal",
@@ -38,7 +38,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 2,
     name: "Full Vehicle Wrap",
     category: "Vehicle Graphics",
-    image: "/placeholder.svg?height=300&width=600&text=Vehicle+Wrap",
+    image: "/images/products-page/full-vehicle-wrap.png",
     materials: ["Vinyl", "UV Laminate"],
     description: "High-impact graphics to turn your fleet into mobile billboards.",
     size: "wide",
@@ -48,7 +48,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 3,
     name: "Premium Business Cards",
     category: "General Printing",
-    image: "/placeholder.svg?height=300&width=400&text=Business+Cards",
+    image: "/images/products-page/premium-business-cards.png",
     materials: ["350gsm Cardstock", "Matte Finish"],
     description: "Make a lasting impression with high-quality, custom-designed business cards.",
     size: "normal",
@@ -58,7 +58,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 4,
     name: "Acrylic Office Sign",
     category: "Acrylic Boards & Displays",
-    image: "/placeholder.svg?height=400&width=300&text=Acrylic+Sign",
+    image: "/images/products-page/acrylic-office-sign.png",
     materials: ["Clear Acrylic", "Standoffs"],
     description: "Sleek and modern signage for professional office spaces.",
     size: "tall",
@@ -68,7 +68,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 5,
     name: "Custom Enamel Lapel Pins",
     category: "Promotional Items",
-    image: "/placeholder.svg?height=300&width=400&text=Lapel+Pins",
+    image: "/images/products-page/custom-enamel-lapel-pins.png",
     materials: ["Enamel", "Metal Alloy"],
     description: "Wearable branding that showcases your logo with pride.",
     size: "normal",
@@ -78,7 +78,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 6,
     name: "Large Event Banner",
     category: "Event Supplies",
-    image: "/placeholder.svg?height=300&width=600&text=Event+Banner",
+    image: "/images/products-page/large-event-banner.png",
     materials: ["PVC Vinyl", "Grommets"],
     description: "Eye-catching banners for trade shows, conferences, and events.",
     size: "wide",
@@ -88,7 +88,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 7,
     name: "Engraved Brass Nameplate",
     category: "Phenolic Tags",
-    image: "/placeholder.svg?height=300&width=400&text=Brass+Nameplate",
+    image: "/images/products-page/engraved-brass-nameplate.png",
     materials: ["Brass", "Laser Engraved"],
     description: "Elegant and durable brass plates for premium identification.",
     size: "normal",
@@ -98,7 +98,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 8,
     name: "Die-Cut Vehicle Decals",
     category: "Vehicle Graphics",
-    image: "/placeholder.svg?height=300&width=400&text=Vehicle+Decals",
+    image: "/images/products-page/die-cut-vehicle-decals.png",
     materials: ["Vinyl", "Contour Cut"],
     description: "Custom-shaped decals for versatile vehicle branding.",
     size: "normal",
@@ -108,7 +108,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 9,
     name: "Marketing Flyers",
     category: "General Printing",
-    image: "/placeholder.svg?height=400&width=300&text=Marketing+Flyers",
+    image: "/images/products-page/marketing-flyers.png",
     materials: ["150gsm Paper", "Full Color"],
     description: "Effective promotional flyers for campaigns and announcements.",
     size: "tall",
@@ -118,7 +118,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 10,
     name: "Illuminated Acrylic Display",
     category: "Acrylic Boards & Displays",
-    image: "/placeholder.svg?height=400&width=300&text=LED+Display",
+    image: "/images/products-page/illuminated-acrylic-display.png",
     materials: ["LED", "Frosted Acrylic"],
     description: "Striking illuminated displays that highlight your products or brand.",
     size: "tall",
@@ -128,7 +128,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 11,
     name: "Custom PVC Badges",
     category: "Promotional Items",
-    image: "/placeholder.svg?height=300&width=400&text=PVC+Badges",
+    image: "/images/products-page/custom-pvc-badges.png",
     materials: ["PVC", "Digital Print"],
     description: "Durable and vibrant badges for events and identification.",
     size: "normal",
@@ -138,7 +138,7 @@ const ALL_PRODUCTS: Product[] = [
     id: 12,
     name: "Roll-Up Banner Stand",
     category: "Event Supplies",
-    image: "/placeholder.svg?height=400&width=300&text=Roll+Up+Banner",
+    image: "/images/products-page/roll-up-banner-stand.png",
     materials: ["Aluminum Stand", "Print Media"],
     description: "Portable and easy-to-set-up roll-up banners for any occasion.",
     size: "tall",
@@ -161,9 +161,9 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
     <div className={`product-card ${product.size || "normal"}`}>
       <div className="image-thumbnail-wrapper">
         <Image
-          src={product.image || "/placeholder.svg"}
+          src={product.image || "/placeholder.svg"} // Fallback to placeholder if image somehow missing
           alt={product.name}
-          fill
+          fill // Changed from layout="fill" to fill for Next.js 13+ Image component
           className="object-cover transition-transform duration-400 hover:scale-105"
         />
         <div className="metallic-edge-overlay" />
