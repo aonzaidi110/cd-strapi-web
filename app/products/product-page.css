@@ -1,0 +1,278 @@
+/* Import DM Sans font */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap");
+
+.product-page-container {
+  font-family: "DM Sans", sans-serif;
+  background-color: #f9fafb; /* Very light matte base */
+  /* Subtle noise pattern for matte texture */
+  background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.015' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
+  min-height: 100vh;
+  color: #333d47; /* Dark steel-gray */
+}
+
+.sidebar {
+  background-color: #ffffff;
+  box-shadow: 2px 0px 10px rgba(0, 0, 0, 0.03);
+  padding: 2rem 1.5rem;
+}
+
+.sidebar h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: #1a202c; /* Slightly darker for headings */
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar li button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  color: #4a5568; /* Medium gray */
+  transition: all 0.2s ease-in-out;
+  border: 1px solid transparent;
+}
+
+.sidebar li button:hover {
+  background-color: #f0f4f8;
+  color: #ff6b35; /* Orange accent */
+}
+
+.sidebar li button.active {
+  background-color: #ff6b35;
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+}
+
+.product-grid-area {
+  padding: 2rem;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-auto-rows: minmax(200px, auto); /* Base row height */
+  gap: 2rem;
+  grid-auto-flow: dense; /* Helps fill gaps in asymmetric layout */
+}
+
+.product-card {
+  background-color: #ffffff;
+  border-radius: 8px; /* Subtle rounding */
+  box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.04), 0px 6px 20px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.06), 0px 12px 30px rgba(0, 0, 0, 0.05);
+}
+
+.product-card.wide {
+  grid-column: span 2;
+}
+
+/* For simplicity, 'tall' cards will just have more content or a taller image.
+   True row spanning can be complex with dynamic content heights without JS masonry.
+   Alternatively, we can set a fixed height for normal cards and make tall ones 2x.
+   Let's assume grid-auto-rows defines a unit, and tall cards span 2 units.
+*/
+.product-card.tall {
+  grid-row: span 2; /* This assumes grid-auto-rows is a consistent unit height */
+}
+
+.image-thumbnail-wrapper {
+  position: relative;
+  overflow: hidden; /* Crucial for pseudo-elements */
+  padding-top: 75%; /* Aspect ratio for normal cards, adjust as needed */
+  background-color: #e2e8f0; /* Placeholder bg */
+}
+
+.product-card.wide .image-thumbnail-wrapper {
+  padding-top: 50%; /* Wider aspect ratio */
+}
+.product-card.tall .image-thumbnail-wrapper {
+  padding-top: 120%; /* Taller aspect ratio */
+  height: 100%; /* Ensure it fills the spanned rows if content is short */
+  flex-grow: 1;
+}
+
+.image-thumbnail-wrapper img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease-out;
+}
+
+.product-card:hover .image-thumbnail-wrapper img {
+  transform: scale(1.05);
+}
+
+/* Metallic/Glossy Edge Lighting */
+.image-thumbnail-wrapper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 6px 6px 0 0; /* Match card's top rounding */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), /* Inner highlight */ inset 0 0 0 2px rgba(255, 107, 53, 0.3); /* Orange glow */
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none; /* Allow clicks on image */
+}
+
+.product-card:hover .image-thumbnail-wrapper::before {
+  opacity: 1;
+}
+
+.card-content {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* Allows footer to stick to bottom */
+}
+
+.card-content h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #1a202c;
+}
+
+.material-tags {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.material-tags span {
+  background-color: #edf2f7;
+  color: #4a5568;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.card-footer {
+  margin-top: auto; /* Pushes footer to bottom */
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.card-footer button {
+  width: 100%;
+  background-color: #ff6b35;
+  color: white;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease-out;
+}
+
+.card-footer button:hover {
+  background-color: #e05a2d; /* Darker orange */
+}
+
+.details-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(26, 32, 44, 0.95), rgba(26, 32, 44, 0.7));
+  color: white;
+  padding: 1.5rem;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.35s ease-out;
+  pointer-events: none; /* Initially not interactive */
+}
+
+.product-card:hover .details-overlay {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto; /* Interactive when visible */
+}
+
+.details-overlay h5 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #ff6b35;
+}
+
+.details-overlay p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-bottom: 0.25rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .product-page-container {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+  }
+  .sidebar h3 {
+    text-align: center;
+  }
+  .sidebar ul {
+    display: flex;
+    overflow-x: auto; /* Scrollable horizontal categories */
+    padding-bottom: 1rem; /* Space for scrollbar */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  .sidebar ul::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+  .sidebar li {
+    flex-shrink: 0; /* Prevent items from shrinking */
+  }
+  .sidebar li button {
+    white-space: nowrap; /* Keep button text on one line */
+    margin-right: 0.5rem;
+  }
+  .product-grid-area {
+    padding: 1.5rem;
+  }
+  .product-grid {
+    grid-template-columns: 1fr; /* Single column on mobile */
+    gap: 1.5rem;
+  }
+  .product-card.wide,
+  .product-card.tall {
+    grid-column: span 1; /* Reset spans for mobile */
+    grid-row: span 1;
+  }
+  .product-card.tall .image-thumbnail-wrapper {
+    padding-top: 75%; /* Reset aspect ratio for mobile consistency */
+    height: auto;
+    flex-grow: 0;
+  }
+}
