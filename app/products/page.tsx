@@ -1,481 +1,682 @@
 "use client"
 
-import type React from "react"
-import { useState, useMemo } from "react"
 import Image from "next/image"
-import { DM_Sans } from "next/font/google"
+import Link from "next/link"
+import { useState, useMemo, useEffect, useRef } from "react" // Added React for forwardRef if needed
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbSeparator,
+  BreadcrumbPage,
+} from "@/components/ui/breadcrumb"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Search, X, Settings, ChevronDown, FilterIcon, Trash2 } from "lucide-react"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 
-// Load DM Sans font using Next.js font optimization
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-})
-
-interface Product {
-  id: number
+interface ProductItem {
   name: string
-  category: string
-  image: string
-  materials: string[]
-  description: string
-  size?: "normal" | "wide" | "tall" // For asymmetric grid
-  finish?: string
+  slug: string // Added slug property
+  imageSrc?: string
+  imageQuery?: string
 }
 
-const ALL_PRODUCTS: Product[] = [
+interface ProductCategory {
+  id: string
+  icon: string
+  name: string
+  description: string
+  imageQuery: string // For category banner
+  imageSrc: string // For category banner
+  products: ProductItem[]
+}
+
+// Helper function to generate slugs (simple version)
+const generateSlug = (name: string) => {
+  return name
+    .toLowerCase()
+    .replace(/\s+/g, "-") // Replace spaces with hyphens
+    .replace(/[^\w-]+/g, "") // Remove non-word characters except hyphens
+    .replace(/--+/g, "-") // Replace multiple hyphens with single
+    .replace(/^-+|-+$/g, "") // Trim hyphens from start/end
+}
+
+const productCatalogData: ProductCategory[] = [
   {
-    id: 1,
-    name: "Industrial Phenolic Tag",
-    category: "Phenolic Tags",
-    image: "/images/products-page/industrial-phenolic-tag.png",
-    materials: ["Phenolic Resin", "Engraved"],
-    description: "Durable, custom-engraved tags for harsh industrial environments.",
-    size: "normal",
-    finish: "Matte Laminate",
+    id: "general-promotional",
+    icon: "🎯",
+    name: "General & Promotional Products",
+    description: "High-quality custom items to elevate your brand presence and make lasting impressions.",
+    imageQuery:
+      "Modern flat lay of diverse promotional products: enamel pins, keychains, bottle openers, tie clips, medals, lanyards. Printibay orange and charcoal accents, clean background.",
+    imageSrc: "/images/products/category-general-promotional.png",
+    products: [
+      {
+        name: "Soft Enamel Lapel Pin",
+        slug: "soft-enamel-lapel-pin",
+        imageSrc: "/images/products/items/soft-enamel-lapel-pin.png",
+        imageQuery: "High quality soft enamel lapel pin with butterfly clutch",
+      },
+      {
+        name: "Hard Enamel Lapel Pin",
+        slug: "hard-enamel-lapel-pin",
+        imageSrc: "/images/products/items/hard-enamel-lapel-pin.png",
+        imageQuery: "Premium hard enamel lapel pin with polished gold finish",
+      },
+      {
+        name: "Glitter Enamel Lapel Pin",
+        slug: "glitter-enamel-lapel-pin",
+        imageQuery: "Sparkling glitter enamel lapel pin, vibrant colors",
+      },
+      {
+        name: "Glow-in-the-Dark Enamel Lapel Pin",
+        slug: "glow-in-the-dark-enamel-lapel-pin",
+        imageQuery: "Luminous glow-in-the-dark enamel pin, custom shape",
+      },
+      {
+        name: "Soft Enamel Keychain",
+        slug: "soft-enamel-keychain",
+        imageSrc: "/images/products/items/soft-enamel-keychain.png",
+        imageQuery: "Custom soft enamel keychain with sturdy ring",
+      },
+      {
+        name: "Hard Enamel Keychain",
+        slug: "hard-enamel-keychain",
+        imageQuery: "Premium hard enamel keychain with polished gold finish and sturdy ring",
+      },
+      {
+        name: "Bottle Opener (Soft Enamel, Antique Brass/Nickel)",
+        slug: "soft-enamel-bottle-opener",
+        imageSrc: "/images/products/product-bottle-openers.png",
+        imageQuery: "Custom bottle opener with soft enamel design, available in antique brass and nickel finishes",
+      },
+      {
+        name: "Tie Clip (Soft Enamel)",
+        slug: "soft-enamel-tie-clip",
+        imageSrc: "/images/products/product-tie-clips.png",
+        imageQuery: "Elegant tie clip with custom soft enamel logo",
+      },
+      {
+        name: "Cufflinks (Soft Enamel)",
+        slug: "soft-enamel-cufflinks",
+        imageQuery: "Pair of custom soft enamel cufflinks, corporate design",
+      },
+      {
+        name: "Coins (Soft Enamel)",
+        slug: "soft-enamel-coins",
+        imageQuery: "Custom challenge coin with soft enamel detailing, antique finish",
+      },
+      {
+        name: "Medals (Soft Enamel, Ribbon attached)",
+        slug: "soft-enamel-medals",
+        imageQuery: "Custom award medal with soft enamel design and attached ribbon",
+      },
+      {
+        name: "Pet Tag (Soft Enamel or Printed)",
+        slug: "custom-pet-tag",
+        imageQuery: "Custom pet ID tag, available in soft enamel or printed designs",
+      },
+      {
+        name: "Bag Hanger (Soft Enamel or Printed)",
+        slug: "custom-bag-hanger",
+        imageQuery: "Foldable bag hanger with custom soft enamel or printed top",
+      },
+      { name: "PVC Keychain", slug: "pvc-keychain", imageQuery: "Custom 2D PVC keychain, flexible and durable" },
+      {
+        name: "PVC Patch (Hook & Loop)",
+        slug: "pvc-patch-hook-loop",
+        imageSrc: "/images/products/product-pvc-patches.png",
+        imageQuery: "Custom PVC patch with hook and loop backing, tactical design",
+      },
+      {
+        name: "Printed Lanyards (Lobster Hook / Safety Buckle / Breakaway)",
+        slug: "printed-lanyards",
+        imageQuery: "Full-color printed lanyards with various attachments: lobster hook, safety buckle, breakaway clip",
+      },
+    ],
   },
   {
-    id: 2,
-    name: "Full Vehicle Wrap",
-    category: "Vehicle Graphics",
-    image: "/images/products-page/full-vehicle-wrap.png",
-    materials: ["Vinyl", "UV Laminate"],
-    description: "High-impact graphics to turn your fleet into mobile billboards.",
-    size: "wide",
-    finish: "Gloss or Matte",
+    id: "industrial-branding",
+    icon: "🛠️",
+    name: "Industrial & Branding Materials",
+    description:
+      "Durable and precision-crafted materials for industrial identification and robust branding applications.",
+    imageQuery:
+      "Collection of industrial tags and branding materials: phenolic labels, stainless steel engraved tags, brass tags, chromed badges, acrylic cutouts. Rugged and precise, printibay style.",
+    imageSrc: "/images/products/category-industrial-branding.png",
+    products: [
+      {
+        name: "Phenolic Label / Phenolic Tags (Heat/chemical/fire resistant)",
+        slug: "phenolic-tags",
+        imageSrc: "/images/products/items/phenolic-tag-engraved.png",
+        imageQuery: "Set of durable engraved phenolic tags for industrial use, heat, chemical and fire resistant",
+      },
+      {
+        name: "Stainless Steel Engraved Tags",
+        slug: "stainless-steel-engraved-tags",
+        imageSrc: "/images/products/items/stainless-steel-tag.png",
+        imageQuery: "Brushed stainless steel tag with precise laser engraving",
+      },
+      {
+        name: "Brass Metal Tags",
+        slug: "brass-metal-tags",
+        imageQuery: "Polished brass metal tag with custom engraving",
+      },
+      {
+        name: "Chromed Metal Badges",
+        slug: "chromed-metal-badges",
+        imageQuery: "Shiny chromed metal badges with embossed logo",
+      },
+      {
+        name: "Antique Copper Label",
+        slug: "antique-copper-label",
+        imageQuery: "Engraved label plate made from antique copper, vintage style",
+      },
+      {
+        name: "Acrylic Tags / Cutouts",
+        slug: "acrylic-tags-cutouts",
+        imageQuery: "Laser-cut acrylic tags in various colors and shapes",
+      },
+      {
+        name: "Custom Name Badges (Metallic or PVC)",
+        slug: "custom-name-badges",
+        imageQuery:
+          "Professional custom name badges, available in metallic or PVC materials, with magnetic or pin backing",
+      },
+    ],
   },
   {
-    id: 3,
-    name: "Premium Business Cards",
-    category: "General Printing",
-    image: "/images/products-page/premium-business-cards.png",
-    materials: ["350gsm Cardstock", "Matte Finish"],
-    description: "Make a lasting impression with high-quality, custom-designed business cards.",
-    size: "normal",
-    finish: "Spot UV option",
+    id: "vehicle-branding",
+    icon: "🚗",
+    name: "Vehicle Branding Products",
+    description: "Transform your vehicles into moving advertisements with our high-impact wraps and decals.",
+    imageQuery:
+      "Dynamic showcase of vehicle branding: a fully wrapped van, partial truck graphics, die-cut bike stickers, reflective decals. Printibay orange and charcoal, motion blur.",
+    imageSrc: "/images/products/category-vehicle-branding.png",
+    products: [
+      {
+        name: "Vehicle Sticker (Full Vinyl Wrap)",
+        slug: "full-vehicle-vinyl-wrap",
+        imageSrc: "/images/products/items/vehicle-vinyl-wrap-detail.png",
+        imageQuery: "Close up detail of a high-quality full vinyl vehicle wrap",
+      },
+      {
+        name: "Vehicle Sticker (Partial or Side Panel)",
+        slug: "partial-vehicle-wrap",
+        imageQuery: "Partial vehicle wrap graphics on a commercial van side panel",
+      },
+      {
+        name: "Die-Cut Stickers for Bikes",
+        slug: "die-cut-bike-stickers",
+        imageSrc: "/images/products/items/die-cut-decals.png",
+        imageQuery: "Custom die-cut vinyl stickers for bicycles and motorcycles",
+      },
+      {
+        name: "Truck & Van Branding (Full/Side Panels)",
+        slug: "truck-van-branding",
+        imageQuery: "Full and partial branding graphics for trucks and vans",
+      },
+      {
+        name: "Reflective Vehicle Decals",
+        slug: "reflective-vehicle-decals",
+        imageQuery: "High-visibility reflective decals for vehicles, safety and branding",
+      },
+      {
+        name: "Magnetic Vehicle Branding Panel",
+        slug: "magnetic-vehicle-panel",
+        imageQuery: "Removable magnetic branding panels for vehicles, custom printed",
+      },
+      {
+        name: "Fleet Branding Kit (Multiple Vehicle Coordination)",
+        slug: "fleet-branding-kit",
+        imageQuery: "Coordinated set of branding decals for a fleet of vehicles",
+      },
+    ],
   },
   {
-    id: 4,
-    name: "Acrylic Office Sign",
-    category: "Acrylic Boards & Displays",
-    image: "/images/products-page/acrylic-office-sign.png",
-    materials: ["Clear Acrylic", "Standoffs"],
-    description: "Sleek and modern signage for professional office spaces.",
-    size: "tall",
-    finish: "Polished Edges",
+    id: "commercial-stationery",
+    icon: "🖨️",
+    name: "Commercial & Stationery Printing",
+    description: "Comprehensive printing solutions for your business needs, from stationery to large format displays.",
+    imageQuery:
+      "Assortment of commercial printing: business cards, flyers, brochures, label stickers, silkscreen boards, wall graphics, signage, exhibition stands. Professional and vibrant, printibay design.",
+    imageSrc: "/images/products/category-commercial-stationery.png",
+    products: [
+      {
+        name: "Business Cards (Standard/Embossed/Custom Finish)",
+        slug: "custom-business-cards",
+        imageSrc: "/images/products/items/premium-business-card-stack.png",
+        imageQuery: "Stack of thick premium business cards with spot UV, embossed, and custom finishes",
+      },
+      {
+        name: "Flyers (Multi-size)",
+        slug: "marketing-flyers",
+        imageQuery: "Collection of A4, A5, DL marketing flyers, various designs",
+      },
+      {
+        name: "Brochures (Folded or Flat)",
+        slug: "printed-brochures",
+        imageSrc: "/images/products/items/folded-brochures.png",
+        imageQuery: "Collection of professionally designed tri-fold, bi-fold, or flat brochures",
+      },
+      {
+        name: "Label Stickers (Roll or Cut Sheet)",
+        slug: "custom-label-stickers",
+        imageQuery: "Custom printed label stickers on a roll and as cut sheets, various materials",
+      },
+      {
+        name: "Silkscreen-Printed Boards or Panels",
+        slug: "silkscreen-printed-boards",
+        imageQuery: "Silkscreen printed signs on PVC, metal, or wooden boards and panels",
+      },
+      {
+        name: "Wall Branding Stickers",
+        slug: "wall-branding-stickers",
+        imageQuery: "Large format custom wall branding stickers and murals for office or retail interiors",
+      },
+      {
+        name: "Signage (Indoor, Outdoor, Acrylic, PVC Foam, Illuminated)",
+        slug: "custom-signage",
+        imageQuery:
+          "Assortment of custom signage: indoor acrylic signs, outdoor PVC foam boards, illuminated lightboxes",
+      },
+      {
+        name: "Exhibition Stands (Pop-ups, Booths, Display Boards)",
+        slug: "exhibition-stands",
+        imageQuery: "Portable exhibition stands including pop-up displays, booth backdrops, and display boards",
+      },
+      {
+        name: "Acrylic Boards / Display Plates / Menu Boards",
+        slug: "acrylic-display-boards",
+        imageQuery: "Custom acrylic boards, display plates, and menu boards with UV printing or engraving",
+      },
+    ],
   },
   {
-    id: 5,
-    name: "Custom Enamel Lapel Pins",
-    category: "Promotional Items",
-    image: "/images/products-page/custom-enamel-lapel-pins.png",
-    materials: ["Enamel", "Metal Alloy"],
-    description: "Wearable branding that showcases your logo with pride.",
-    size: "normal",
-    finish: "Gold/Silver Plating",
+    id: "packaging-custom-boxes",
+    icon: "📦",
+    name: "Packaging & Custom Boxes",
+    description: "Tailor-made packaging solutions that protect your products and enhance your brand identity.",
+    imageQuery:
+      "Variety of custom packaging: rigid product boxes, gift boxes with foam lining, food trays, corrugated shipping boxes, printed shopping bags. Elegant and functional, printibay branding.",
+    imageSrc: "/images/products/category-packaging-boxes.png",
+    products: [
+      {
+        name: "Product Packaging Boxes (Rigid/Foldable)",
+        slug: "custom-product-packaging",
+        imageSrc: "/images/products/items/custom-rigid-box.png",
+        imageQuery: "Luxury rigid product box with magnetic closure and foil stamping, or custom foldable boxes",
+      },
+      {
+        name: "Gift Boxes (Foam/Fabric-lined)",
+        slug: "custom-gift-boxes",
+        imageQuery: "Elegant custom gift boxes with foam or fabric lining for premium products",
+      },
+      {
+        name: "Chocolate Boxes / Food Trays / Kraft Meal Packs",
+        slug: "food-packaging",
+        imageQuery: "Custom food-grade packaging: chocolate boxes, disposable food trays, and kraft meal packs",
+      },
+      {
+        name: "Custom Corrugated Shipping Boxes",
+        slug: "custom-shipping-boxes",
+        imageQuery: "Branded corrugated shipping boxes with custom logo print, various sizes",
+      },
+      {
+        name: "Printed Shopping Bags (Paper or Fabric)",
+        slug: "printed-shopping-bags",
+        imageQuery: "Custom printed shopping bags made from paper or fabric, with brand logo and various handle types",
+      },
+    ],
   },
   {
-    id: 6,
-    name: "Large Event Banner",
-    category: "Event Supplies",
-    image: "/images/products-page/large-event-banner.png",
-    materials: ["PVC Vinyl", "Grommets"],
-    description: "Eye-catching banners for trade shows, conferences, and events.",
-    size: "wide",
-    finish: "Weatherproof",
-  },
-  {
-    id: 7,
-    name: "Engraved Brass Nameplate",
-    category: "Phenolic Tags",
-    image: "/images/products-page/engraved-brass-nameplate.png",
-    materials: ["Brass", "Laser Engraved"],
-    description: "Elegant and durable brass plates for premium identification.",
-    size: "normal",
-    finish: "Lacquered",
-  },
-  {
-    id: 8,
-    name: "Die-Cut Vehicle Decals",
-    category: "Vehicle Graphics",
-    image: "/images/products-page/die-cut-vehicle-decals.png",
-    materials: ["Vinyl", "Contour Cut"],
-    description: "Custom-shaped decals for versatile vehicle branding.",
-    size: "normal",
-    finish: "Outdoor Grade",
-  },
-  {
-    id: 9,
-    name: "Marketing Flyers",
-    category: "General Printing",
-    image: "/images/products-page/marketing-flyers.png",
-    materials: ["150gsm Paper", "Full Color"],
-    description: "Effective promotional flyers for campaigns and announcements.",
-    size: "tall",
-    finish: "Gloss or Silk",
-  },
-  {
-    id: 10,
-    name: "Illuminated Acrylic Display",
-    category: "Acrylic Boards & Displays",
-    image: "/images/products-page/illuminated-acrylic-display.png",
-    materials: ["LED", "Frosted Acrylic"],
-    description: "Striking illuminated displays that highlight your products or brand.",
-    size: "tall",
-    finish: "Edge-lit",
-  },
-  {
-    id: 11,
-    name: "Custom PVC Badges",
-    category: "Promotional Items",
-    image: "/images/products-page/custom-pvc-badges.png",
-    materials: ["PVC", "Digital Print"],
-    description: "Durable and vibrant badges for events and identification.",
-    size: "normal",
-    finish: "Epoxy Dome option",
-  },
-  {
-    id: 12,
-    name: "Roll-Up Banner Stand",
-    category: "Event Supplies",
-    image: "/images/products-page/roll-up-banner-stand.png",
-    materials: ["Aluminum Stand", "Print Media"],
-    description: "Portable and easy-to-set-up roll-up banners for any occasion.",
-    size: "tall",
-    finish: "Anti-curl Media",
+    id: "on-site-services",
+    icon: "🛠️",
+    name: "On-Site Services",
+    description:
+      "Convenient and professional services delivered directly at your location for seamless project execution.",
+    imageQuery:
+      "Professional performing on-site mobile engraving on an industrial panel, and another applying custom cut vinyl graphics to an office window. Printibay service van in background.",
+    imageSrc: "/images/products/category-on-site-services.png",
+    products: [
+      {
+        name: "Mobile Engraving (On-location)",
+        slug: "mobile-engraving-service",
+        imageSrc: "/images/products/items/mobile-engraving-service.png",
+        imageQuery: "Technician performing on-site mobile engraving on equipment or large items",
+      },
+      {
+        name: "Custom Cut Vinyl for Wall/Window Graphics",
+        slug: "on-site-vinyl-application",
+        imageQuery: "Professional applying custom cut vinyl graphics to an office window or wall on-site",
+      },
+    ],
   },
 ]
 
-const CATEGORIES = [
-  "All Products",
-  "Phenolic Tags",
-  "Vehicle Graphics",
-  "General Printing",
-  "Acrylic Boards & Displays",
-  "Promotional Items",
-  "Event Supplies",
-]
+const ProductSkeletonCard = () => (
+  <div className="bg-white p-3.5 rounded-xl shadow-sm border border-printibay-gray-medium/20 flex flex-col group overflow-hidden">
+    <Skeleton className="w-full aspect-[4/3] rounded-lg bg-printibay-gray-medium/30 mb-3" />
+    <Skeleton className="h-5 w-3/4 mb-2 rounded bg-printibay-gray-medium/30" />
+    <Skeleton className="h-9 w-full mt-auto rounded-md bg-printibay-gray-medium/30" />
+  </div>
+)
 
-const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
-  return (
-    <div className={`product-card ${product.size || "normal"}`}>
-      <div className="image-thumbnail-wrapper">
-        <Image
-          src={product.image || "/placeholder.svg"} // Fallback to placeholder if image somehow missing
-          alt={product.name}
-          fill // Changed from layout="fill" to fill for Next.js 13+ Image component
-          className="object-cover transition-transform duration-400 hover:scale-105"
-        />
-        <div className="metallic-edge-overlay" />
-      </div>
-      <div className="card-content">
-        <h4 className="text-xl font-bold mb-2 text-gray-900">{product.name}</h4>
-        <div className="material-tags">
-          {product.materials.map((material) => (
-            <span key={material} className="material-tag">
-              {material}
-            </span>
-          ))}
+export default function ProductsPage() {
+  const [searchTerm, setSearchTerm] = useState("")
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [sortOrder, setSortOrder] = useState("name-asc")
+  const [isLoading, setIsLoading] = useState(true)
+  const [mainHeaderHeight, setMainHeaderHeight] = useState(109) // Default to user's 109px
+
+  const filterBarContainerRef = useRef<HTMLDivElement>(null)
+  const filterBarItselfRef = useRef<HTMLDivElement>(null)
+  const [isFilterBarFixed, setIsFilterBarFixed] = useState(false)
+  const [filterBarHeight, setFilterBarHeight] = useState(0)
+  const originalFilterBarTopRef = useRef(0)
+
+  useEffect(() => {
+    const headerElement = document.querySelector("header")
+    if (headerElement) {
+      setMainHeaderHeight(headerElement.offsetHeight)
+    }
+
+    if (filterBarItselfRef.current) {
+      setFilterBarHeight(filterBarItselfRef.current.offsetHeight)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (filterBarContainerRef.current) {
+      originalFilterBarTopRef.current = filterBarContainerRef.current.offsetTop
+    }
+
+    const handleScroll = () => {
+      if (!filterBarContainerRef.current) return
+
+      const currentScrollY = window.scrollY
+      const triggerPoint = originalFilterBarTopRef.current - mainHeaderHeight
+
+      if (currentScrollY > triggerPoint) {
+        setIsFilterBarFixed(true)
+      } else {
+        setIsFilterBarFixed(false)
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    handleScroll()
+
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [mainHeaderHeight])
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1200)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const handleCategoryChange = (categoryId: string) => {
+    setSelectedCategories((prev) =>
+      prev.includes(categoryId) ? prev.filter((id) => id !== categoryId) : [...prev, categoryId],
+    )
+  }
+
+  const clearAllFilters = () => {
+    setSearchTerm("")
+    setSelectedCategories([])
+    setSortOrder("name-asc")
+  }
+
+  const filteredAndSortedCatalog = useMemo(() => {
+    let catalog = productCatalogData.map((category) => ({
+      ...category,
+      products: category.products.filter((product) => product.name.toLowerCase().includes(searchTerm.toLowerCase())),
+    }))
+    if (selectedCategories.length > 0) {
+      catalog = catalog.filter((category) => selectedCategories.includes(category.id))
+    }
+    catalog = catalog.filter((category) => category.products.length > 0)
+    catalog.forEach((category) => {
+      category.products.sort((a, b) => {
+        if (sortOrder === "name-asc") return a.name.localeCompare(b.name)
+        if (sortOrder === "name-desc") return b.name.localeCompare(a.name)
+        return 0
+      })
+    })
+    return catalog
+  }, [searchTerm, selectedCategories, sortOrder])
+
+  const renderFilterControlsContent = () => (
+    <div className="container mx-auto px-4 md:px-6">
+      <div className="flex flex-col md:flex-row items-center gap-3 md:gap-4 h-auto md:h-20 py-3 md:py-0">
+        <div className="relative w-full md:w-auto md:flex-grow md:max-w-xs lg:max-w-sm">
+          <Input
+            type="text"
+            placeholder="Search products..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 pr-8 h-10 text-sm bg-white border-printibay-gray-medium focus:border-printibay-orange shadow-sm"
+          />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-printibay-gray-dark" />
+          {searchTerm && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 text-printibay-gray-dark hover:text-printibay-charcoal"
+              onClick={() => setSearchTerm("")}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
         </div>
-        <div className="card-footer">
-          <button className="cta-button">{product.category === "Vehicle Graphics" ? "Get Quote" : "Customize"}</button>
-        </div>
-      </div>
-      <div className="details-overlay">
-        <h5 className="text-lg font-bold mb-2 text-orange-400">{product.name}</h5>
-        <p className="mb-1">
-          <strong>Category:</strong> {product.category}
-        </p>
-        {product.finish && (
-          <p className="mb-2">
-            <strong>Typical Finish:</strong> {product.finish}
-          </p>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              className="h-10 text-sm w-full md:w-auto bg-white shadow-sm border-printibay-gray-medium hover:border-printibay-orange"
+            >
+              <FilterIcon className="mr-2 h-4 w-4" />
+              Categories
+              {selectedCategories.length > 0 && (
+                <span className="ml-2 bg-printibay-orange text-white text-xs font-semibold px-1.5 py-0.5 rounded-full">
+                  {selectedCategories.length}
+                </span>
+              )}
+              <ChevronDown className="ml-auto md:ml-2 h-4 w-4 opacity-70" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-[280px] sm:w-[320px]">
+            <DropdownMenuLabel>Filter by Category</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <ScrollArea className="h-[250px] sm:h-[300px]">
+              {productCatalogData.map((category) => (
+                <DropdownMenuCheckboxItem
+                  key={category.id}
+                  checked={selectedCategories.includes(category.id)}
+                  onCheckedChange={() => handleCategoryChange(category.id)}
+                  className="text-sm"
+                >
+                  {category.name}
+                </DropdownMenuCheckboxItem>
+              ))}
+            </ScrollArea>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Select value={sortOrder} onValueChange={setSortOrder}>
+          <SelectTrigger className="h-10 text-sm w-full md:w-auto md:min-w-[180px] bg-white shadow-sm border-printibay-gray-medium focus:border-printibay-orange">
+            <SelectValue placeholder="Sort by..." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name-asc" className="text-sm">
+              Sort: Name A-Z
+            </SelectItem>
+            <SelectItem value="name-desc" className="text-sm">
+              Sort: Name Z-A
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
+        {(selectedCategories.length > 0 || searchTerm) && (
+          <Button
+            variant="ghost"
+            onClick={clearAllFilters}
+            className="h-10 text-sm w-full md:w-auto text-printibay-orange hover:text-printibay-orange hover:bg-printibay-orange/10 px-3"
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            Clear
+          </Button>
         )}
-        <p className="text-sm leading-relaxed">{product.description}</p>
       </div>
     </div>
   )
-}
-
-export default function ProductsPage() {
-  const [activeCategory, setActiveCategory] = useState("All Products")
-
-  const filteredProducts = useMemo(() => {
-    if (activeCategory === "All Products") {
-      return ALL_PRODUCTS
-    }
-    return ALL_PRODUCTS.filter((product) => product.category === activeCategory)
-  }, [activeCategory])
 
   return (
-    <div className={`${dmSans.className} min-h-screen bg-gray-50`}>
-      <style jsx>{`
-        .product-page-container {
-          background-color: #f9fafb;
-          background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fillOpacity='0.015' fillRule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
-          min-height: 100vh;
-          color: #333d47;
-        }
+    <div className="bg-printibay-gray-soft min-h-screen">
+      <div className="container mx-auto px-4 md:px-6 pt-8 md:pt-12">
+        <Breadcrumb className="mb-6 md:mb-8">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link href="/">Home</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Our Products</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <header className="text-center mb-8">
+          <h1 className="font-heading text-4xl md:text-5xl font-bold text-printibay-charcoal">Our Products</h1>
+          <p className="mt-3 text-lg text-printibay-charcoal/70 max-w-2xl mx-auto">
+            Explore our comprehensive range of printing, branding, and promotional solutions tailored to your needs.
+          </p>
+        </header>
+      </div>
 
-        .sidebar {
-          background-color: #ffffff;
-          box-shadow: 2px 0px 10px rgba(0, 0, 0, 0.03);
-          padding: 2rem 1.5rem;
-        }
+      <div ref={filterBarContainerRef} className="relative z-30">
+        {isFilterBarFixed && <div style={{ height: `${filterBarHeight}px` }} />}
+        <div
+          ref={filterBarItselfRef}
+          className={cn(
+            "transition-all ease-in-out duration-300",
+            isFilterBarFixed
+              ? `fixed left-0 right-0 bg-printibay-gray-soft/90 backdrop-blur-md shadow-lg border-b border-printibay-gray-medium/30`
+              : "relative bg-printibay-gray-soft border-b border-transparent shadow-none",
+          )}
+          style={isFilterBarFixed ? { top: `${mainHeaderHeight}px`, width: "100%" } : {}}
+        >
+          {renderFilterControlsContent()}
+        </div>
+      </div>
 
-        .sidebar h3 {
-          font-size: 1.25rem;
-          font-weight: 700;
-          margin-bottom: 1.5rem;
-          color: #1a202c;
-        }
-
-        .sidebar ul {
-          list-style: none;
-          padding: 0;
-        }
-
-        .sidebar li button {
-          display: block;
-          width: 100%;
-          text-align: left;
-          padding: 0.75rem 1rem;
-          margin-bottom: 0.5rem;
-          border-radius: 6px;
-          font-weight: 500;
-          color: #4a5568;
-          transition: all 0.2s ease-in-out;
-          border: 1px solid transparent;
-          background: none;
-          cursor: pointer;
-        }
-
-        .sidebar li button:hover {
-          background-color: #f0f4f8;
-          color: #ff6b35;
-        }
-
-        .sidebar li button.active {
-          background-color: #ff6b35;
-          color: white;
-          font-weight: 700;
-          box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
-        }
-
-        .product-grid-area {
-          padding: 2rem;
-        }
-
-        .product-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-          grid-auto-rows: minmax(200px, auto);
-          gap: 2rem;
-          grid-auto-flow: dense;
-        }
-
-        .product-card {
-          background-color: #ffffff;
-          border-radius: 8px;
-          box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.04), 0px 6px 20px rgba(0, 0, 0, 0.03);
-          overflow: hidden;
-          position: relative;
-          transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
-          display: flex;
-          flex-direction: column;
-        }
-
-        .product-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.06), 0px 12px 30px rgba(0, 0, 0, 0.05);
-        }
-
-        .product-card.wide {
-          grid-column: span 2;
-        }
-
-        .product-card.tall {
-          grid-row: span 2;
-        }
-
-        .image-thumbnail-wrapper {
-          position: relative;
-          overflow: hidden;
-          padding-top: 75%;
-          background-color: #e2e8f0;
-        }
-
-        .product-card.wide .image-thumbnail-wrapper {
-          padding-top: 50%;
-        }
-
-        .product-card.tall .image-thumbnail-wrapper {
-          padding-top: 120%;
-          height: 100%;
-          flex-grow: 1;
-        }
-
-        .metallic-edge-overlay {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          border-radius: 6px 6px 0 0;
-          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 0 0 2px rgba(255, 107, 53, 0.3);
-          opacity: 0;
-          transition: opacity 0.3s ease-out;
-          pointer-events: none;
-        }
-
-        .product-card:hover .metallic-edge-overlay {
-          opacity: 1;
-        }
-
-        .card-content {
-          padding: 1.25rem;
-          display: flex;
-          flex-direction: column;
-          flex-grow: 1;
-        }
-
-        .material-tags {
-          margin-bottom: 1rem;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.5rem;
-        }
-
-        .material-tag {
-          background-color: #edf2f7;
-          color: #4a5568;
-          font-size: 0.75rem;
-          padding: 0.25rem 0.6rem;
-          border-radius: 4px;
-          font-weight: 500;
-        }
-
-        .card-footer {
-          margin-top: auto;
-          padding-top: 1rem;
-          border-top: 1px solid #e2e8f0;
-        }
-
-        .cta-button {
-          width: 100%;
-          background-color: #ff6b35;
-          color: white;
-          padding: 0.75rem;
-          border: none;
-          border-radius: 6px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background-color 0.2s ease-out;
-        }
-
-        .cta-button:hover {
-          background-color: #e05a2d;
-        }
-
-        .details-overlay {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          background: linear-gradient(to top, rgba(26, 32, 44, 0.95), rgba(26, 32, 44, 0.7));
-          color: white;
-          padding: 1.5rem;
-          transform: translateY(100%);
-          opacity: 0;
-          transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.35s ease-out;
-          pointer-events: none;
-        }
-
-        .product-card:hover .details-overlay {
-          transform: translateY(0);
-          opacity: 1;
-          pointer-events: auto;
-        }
-
-        @media (max-width: 768px) {
-          .product-page-container {
-            flex-direction: column;
-          }
-          .sidebar {
-            width: 100%;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            padding: 1.5rem;
-          }
-          .sidebar h3 {
-            text-align: center;
-          }
-          .sidebar ul {
-            display: flex;
-            overflow-x: auto;
-            padding-bottom: 1rem;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-          }
-          .sidebar ul::-webkit-scrollbar {
-            display: none;
-          }
-          .sidebar li {
-            flex-shrink: 0;
-          }
-          .sidebar li button {
-            white-space: nowrap;
-            margin-right: 0.5rem;
-          }
-          .product-grid-area {
-            padding: 1.5rem;
-          }
-          .product-grid {
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-          }
-          .product-card.wide,
-          .product-card.tall {
-            grid-column: span 1;
-            grid-row: span 1;
-          }
-          .product-card.tall .image-thumbnail-wrapper {
-            padding-top: 75%;
-            height: auto;
-            flex-grow: 0;
-          }
-        }
-      `}</style>
-
-      <div className="product-page-container md:flex">
-        <aside className="sidebar md:w-1/4 lg:w-1/5 xl:w-1/6">
-          <h3>Product Categories</h3>
-          <ul>
-            {CATEGORIES.map((category) => (
-              <li key={category}>
-                <button
-                  onClick={() => setActiveCategory(category)}
-                  className={activeCategory === category ? "active" : ""}
-                >
-                  {category}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </aside>
-        <main className="product-grid-area md:w-3/4 lg:w-4/5 xl:w-5/6">
-          <div className="mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Our Products</h1>
-            <p className="text-gray-600 text-lg">
-              {activeCategory === "All Products"
-                ? "Explore our complete range of printing and branding solutions"
-                : `Browse our ${activeCategory.toLowerCase()} collection`}
-            </p>
-          </div>
-          <div className="product-grid">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+      <div className="container mx-auto px-4 md:px-6 py-8">
+        <main className="space-y-12">
+          {isLoading ? (
+            Array.from({ length: 2 }).map((_, catIndex) => (
+              <section key={`skel-cat-${catIndex}`}>
+                <Skeleton className="h-8 w-1/2 mb-4 rounded bg-printibay-gray-medium/30" />
+                <Skeleton className="w-full h-40 md:h-56 rounded-xl mb-6 bg-printibay-gray-medium/30" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  {Array.from({ length: 4 }).map((_, prodIndex) => (
+                    <ProductSkeletonCard key={`skel-prod-${catIndex}-${prodIndex}`} />
+                  ))}
+                </div>
+              </section>
+            ))
+          ) : filteredAndSortedCatalog.length > 0 ? (
+            filteredAndSortedCatalog.map((category) => (
+              <section key={category.id} aria-labelledby={category.id}>
+                <div className="flex items-center mb-4">
+                  <span className="text-2xl md:text-3xl mr-3">{category.icon}</span>
+                  <h2
+                    id={category.id}
+                    className="font-heading text-xl md:text-2xl font-semibold text-printibay-charcoal"
+                  >
+                    {category.name}
+                  </h2>
+                </div>
+                <div className="relative w-full h-40 md:h-56 rounded-xl overflow-hidden shadow-lg mb-6 bg-printibay-gray-medium">
+                  <Image
+                    src={category.imageSrc || "/placeholder.svg?width=1000&height=350&query=category+banner"}
+                    alt={`${category.name} category banner`}
+                    layout="fill"
+                    objectFit="cover"
+                    priority={productCatalogData.indexOf(category) < 2}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent"></div>
+                  <p className="absolute bottom-4 left-4 md:bottom-5 md:left-5 text-printibay-white text-base md:text-lg font-semibold max-w-xl p-1.5 bg-black/40 rounded-md text-shadow">
+                    {category.description}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                  {category.products.map((product) => (
+                    <div
+                      key={product.name}
+                      className="bg-white p-3.5 rounded-xl shadow-sm border border-printibay-gray-medium/20 flex flex-col group overflow-hidden hover:shadow-xl hover:border-printibay-orange/50 transition-all duration-300 ease-out"
+                    >
+                      <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden mb-4 bg-printibay-gray-soft group-hover:scale-105 transition-transform duration-300">
+                        <Image
+                          src={
+                            product.imageSrc ||
+                            `/placeholder.svg?width=400&height=300&query=${encodeURIComponent(product.name) || "/placeholder.svg"}`
+                          }
+                          alt={product.name}
+                          layout="fill"
+                          objectFit="cover"
+                        />
+                        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      </div>
+                      <h3 className="font-semibold text-sm text-printibay-charcoal group-hover:text-printibay-orange transition-colors mb-2 flex-grow line-clamp-2 leading-snug">
+                        {product.name}
+                      </h3>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="w-full mt-auto text-xs bg-printibay-orange hover:bg-printibay-orange/90 group-hover:bg-printibay-orange text-white"
+                        asChild
+                      >
+                        <Link href={`/products/${product.slug}/configure`}>
+                          <Settings className="mr-1.5 h-3.5 w-3.5" />
+                          Configure / Quote
+                        </Link>
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))
+          ) : (
+            <div className="text-center py-16 bg-white rounded-xl shadow-lg border border-printibay-gray-medium/30">
+              <FilterIcon className="mx-auto h-16 w-16 text-printibay-orange/30 mb-6" />
+              <h3 className="text-2xl font-semibold text-printibay-charcoal mb-3">No Products Match Your Filters</h3>
+              <p className="text-printibay-charcoal/70 mb-6 max-w-md mx-auto">
+                Try adjusting your search terms, clearing some category filters, or view all our available products.
+              </p>
+              <Button
+                variant="primary"
+                onClick={clearAllFilters}
+                className="bg-printibay-orange hover:bg-printibay-orange/90 px-8 py-3 text-base"
+              >
+                Show All Products
+              </Button>
+            </div>
+          )}
         </main>
       </div>
     </div>

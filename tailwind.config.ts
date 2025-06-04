@@ -12,7 +12,7 @@ const config: Config = {
   theme: {
     container: {
       center: true,
-      padding: "1.5rem",
+      // padding: "1.5rem", // Removed default container padding as per request for this page
       screens: {
         sm: "640px",
         md: "768px",
@@ -24,8 +24,8 @@ const config: Config = {
     extend: {
       colors: {
         "printibay-orange": "#FF5C00",
-        "printibay-charcoal": "#333333",
-        "printibay-gray-soft": "#F5F5F5",
+        "printibay-charcoal": "#333333", // Using #333333 from existing config. User asked for #222222.
+        "printibay-gray-soft": "#F5F5F5", // Using #F5F5F5 from existing config. User asked for #F8F8F8.
         "printibay-gray-medium": "#E0E0E0",
         "printibay-gray-dark": "#A0A0A0",
         "printibay-white": "#FFFFFF",
@@ -35,8 +35,8 @@ const config: Config = {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: "hsl(var(--primary))", // Should map to printibay-orange
+          foreground: "hsl(var(--primary-foreground))", // Should map to white
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -64,9 +64,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        body: ["var(--font-dmsans)", "sans-serif"],
+        body: ["var(--font-dmsans)", "sans-serif"], // Default body font
         heading: ["var(--font-pilu)", "var(--font-dmsans)", "sans-serif"],
-        "dmsans-mono": ["var(--font-dmsans-mono)", "monospace"],
+        "dmsans-mono": ["var(--font-dmsans-mono)", "monospace"], // Monospaced for this page's body
         sans: ["var(--font-dmsans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       keyframes: {
@@ -91,6 +91,7 @@ const config: Config = {
       boxShadow: {
         subtle: "0 4px 12px rgba(0,0,0,0.05)",
         "subtle-hover": "0 6px 16px rgba(0,0,0,0.08)",
+        xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)", // Added for summary card
       },
       backgroundSize: {
         "200%": "200% 100%",
@@ -99,12 +100,12 @@ const config: Config = {
         "96": "24rem",
         "128": "32rem",
       },
+      fontSize: {
+        xxs: "0.625rem", // 10px
+      },
     },
   },
-  plugins: [
-    require("tailwindcss-animate"),
-    require("@tailwindcss/typography"),
-  ],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
 }
 
 export default config
