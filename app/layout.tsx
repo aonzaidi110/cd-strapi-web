@@ -6,6 +6,7 @@ import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
 import WhatsAppButton from "@/components/ui/WhatsAppButton"
 import { cn } from "@/lib/utils"
+import PageTransitionEffect from "@/components/layout/page-transition-effect"
 
 // Assuming "Pilu" is a custom font. For this example, we'll use DM Sans as a stand-in for Pilu.
 // If you have Pilu font files, you'd load them here.
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   title: "Creative Design | Advertising & Marketing - Saudi Arabia",
   description:
     "Your premier partner for phenolic tags, vehicle wraps, engraved signage, and custom printing services in Saudi Arabia.",
-    generator: 'v0.dev'
+  generator: "v0.dev",
 }
 
 export default function RootLayout({
@@ -47,7 +48,9 @@ export default function RootLayout({
     <html lang="en" className={cn(pilu_font_stand_in.variable, dm_sans_body.variable, dm_mono_body.variable)}>
       <body>
         <Header />
-        <main>{children}</main>
+        <PageTransitionEffect>
+          <main>{children}</main>
+        </PageTransitionEffect>
         <Footer />
         <WhatsAppButton phoneNumber="+966598769111" />
       </body>

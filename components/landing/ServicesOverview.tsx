@@ -73,26 +73,83 @@ export default function ServicesOverview() {
   }
 
   return (
-    <section id="services" className="section-padding bg-printibay-white">
-      <div className="container">
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-          {servicesData.map((service) => (
+    <section
+      id="services"
+      className="section-padding bg-gradient-to-br from-printibay-gray-soft via-white to-printibay-gray-soft/50 relative overflow-hidden"
+    >
+      {/* Background decorative elements */}
+      <div className="absolute top-0 left-0 w-72 h-72 bg-printibay-orange/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-printibay-charcoal/5 rounded-full blur-3xl translate-x-1/2 translate-y-1/2"></div>
+
+      <div className="container relative z-10">
+        {/* Enhanced header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-3 mb-6">
+            <div className="w-8 h-px bg-gradient-to-r from-transparent to-printibay-orange"></div>
+            <span className="text-printibay-orange font-mono text-xs tracking-[0.2em] uppercase font-semibold">
+              Our Expertise
+            </span>
+            <div className="w-8 h-px bg-gradient-to-l from-transparent to-printibay-orange"></div>
+          </div>
+          <h2 className="font-heading text-4xl md:text-5xl font-bold text-printibay-charcoal mb-6 tracking-tight">
+            Comprehensive Solutions
+          </h2>
+          <p className="text-lg text-printibay-charcoal/70 max-w-2xl mx-auto leading-relaxed">
+            From industrial-grade materials to premium promotional items, we deliver excellence across every category.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 md:gap-10">
+          {servicesData.map((service, index) => (
             <Link href={service.link} key={service.title} className="group block h-full">
-              <Card className="h-full shadow-subtle hover:shadow-subtle-hover transition-all duration-300 ease-out transform hover:-translate-y-1 flex flex-col">
-                <CardHeader className="pb-4">
-                  <div className="w-12 h-12 rounded-lg flex items-center justify-center bg-printibay-orange/10 mb-4 group-hover:bg-printibay-orange/20 transition-colors">
-                    <service.icon className="w-6 h-6 text-printibay-orange" strokeWidth={2} />
+              <Card className="h-full shadow-lg hover:shadow-2xl transition-all duration-500 ease-out transform hover:-translate-y-2 border-0 bg-white/80 backdrop-blur-sm overflow-hidden relative">
+                {/* Card number indicator */}
+                <div className="absolute top-4 right-4 w-10 h-10 bg-gradient-to-br from-printibay-orange to-printibay-orange/80 text-white font-bold text-sm flex items-center justify-center rounded-full shadow-lg">
+                  {String(index + 1).padStart(2, "0")}
+                </div>
+
+                {/* Decorative line */}
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-printibay-orange via-printibay-orange/60 to-transparent"></div>
+
+                <CardHeader className="pb-6 pt-8">
+                  <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-gradient-to-br from-printibay-orange/10 to-printibay-orange/5 mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg">
+                    <service.icon className="w-8 h-8 text-printibay-orange" strokeWidth={1.5} />
                   </div>
-                  <CardTitle className="font-heading text-xl md:text-2xl font-semibold text-printibay-charcoal group-hover:text-printibay-orange transition-colors">
+                  <CardTitle className="font-heading text-2xl md:text-3xl font-bold text-printibay-charcoal group-hover:text-printibay-orange transition-colors duration-300 leading-tight">
                     {service.title}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="flex-grow">
-                  <p className="font-body text-sm text-printibay-charcoal/70 leading-relaxed">{service.description}</p>
+
+                <CardContent className="flex-grow pt-0">
+                  <p className="font-body text-base text-printibay-charcoal/70 leading-relaxed mb-6">
+                    {service.description}
+                  </p>
+
+                  {/* Call to action indicator */}
+                  <div className="flex items-center text-printibay-orange font-semibold text-sm group-hover:translate-x-2 transition-transform duration-300">
+                    <span>Explore Service</span>
+                    <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
                 </CardContent>
+
+                {/* Hover gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-printibay-orange/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
               </Card>
             </Link>
           ))}
+        </div>
+
+        {/* Bottom decorative element */}
+        <div className="text-center mt-16">
+          <div className="inline-flex items-center gap-4">
+            <div className="w-16 h-px bg-gradient-to-r from-transparent via-printibay-charcoal/30 to-transparent"></div>
+            <span className="text-printibay-charcoal/50 font-mono text-xs tracking-widest uppercase">
+              Precision in Every Detail
+            </span>
+            <div className="w-16 h-px bg-gradient-to-l from-transparent via-printibay-charcoal/30 to-transparent"></div>
+          </div>
         </div>
       </div>
     </section>

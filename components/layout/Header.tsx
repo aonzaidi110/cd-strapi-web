@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
-  { href: "/products", label: "Products" }, // Updated link and label
+  { href: "/products", label: "Products" },
   { href: "/gallery", label: "Gallery" },
   { href: "/quote", label: "Request a Quote" },
   { href: "/contact", label: "Contact" },
@@ -19,16 +19,7 @@ const navLinks = [
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
   const pathname = usePathname()
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
 
   useEffect(() => {
     if (mobileMenuOpen) {
@@ -43,85 +34,87 @@ export default function Header() {
 
   return (
     <>
-      <header
-        className={cn(
-          "sticky top-0 z-50 w-full bg-printibay-white transition-shadow duration-300",
-          isScrolled ? "shadow-md" : "shadow-sm",
-        )}
-      >
-        <div className="container mx-auto px-4 md:px-6">
-          {/* Top Row: Contact Info (visible on larger screens) */}
-          <div className="hidden lg:flex justify-end items-center py-1.5 border-b border-printibay-gray-medium/30">
-            <div className="flex items-center space-x-3 text-xs font-body text-printibay-charcoal/70">
-              <a
-                href="tel:+966598769111"
-                className="flex items-center gap-1 hover:text-printibay-orange transition-colors"
-              >
-                <Phone className="h-3 w-3 text-printibay-orange" />
-                <span>+966 59 876 9111</span>
-              </a>
-              <span className="text-printibay-gray-medium/50">|</span>
-              <a
-                href="mailto:cdesign.ksa@gmail.com"
-                className="flex items-center gap-1 hover:text-printibay-orange transition-colors"
-              >
-                <Mail className="h-3 w-3 text-printibay-orange" />
-                <span>cdesign.ksa@gmail.com</span>
-              </a>
-              <span className="text-printibay-gray-medium/50">|</span>
-              <div className="flex items-center gap-1">
-                <MapPin className="h-3 w-3 text-printibay-orange" />
-                <span>60 Street Front of ABYAT</span>
+      {/* This outer div is the new overall header container */}
+      <div className="w-full bg-printibay-white">
+        {/* Top Row: Contact Info (Not sticky) */}
+        <div className="bg-printibay-white">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="hidden lg:flex justify-end items-center py-1.5 border-b border-printibay-gray-medium/30">
+              <div className="flex items-center space-x-3 text-xs font-body text-printibay-charcoal/70">
+                <a
+                  href="tel:+966598769111"
+                  className="flex items-center gap-1 hover:text-printibay-orange transition-colors"
+                >
+                  <Phone className="h-3 w-3 text-printibay-orange" />
+                  <span>+966 59 876 9111</span>
+                </a>
+                <span className="text-printibay-gray-medium/50">|</span>
+                <a
+                  href="mailto:cdesign.ksa@gmail.com"
+                  className="flex items-center gap-1 hover:text-printibay-orange transition-colors"
+                >
+                  <Mail className="h-3 w-3 text-printibay-orange" />
+                  <span>cdesign.ksa@gmail.com</span>
+                </a>
+                <span className="text-printibay-gray-medium/50">|</span>
+                <div className="flex items-center gap-1">
+                  <MapPin className="h-3 w-3 text-printibay-orange" />
+                  <span>60 Street Front of ABYAT</span>
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Bottom Row: Logo, Nav, Mobile Menu Button */}
-          <div className="flex h-16 md:h-20 items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Creative Design Homepage">
-              <Image
-                src="/images/creative-design-logo.png"
-                alt="Creative Design Logo"
-                width={170}
-                height={42}
-                className="h-9 md:h-10 w-auto"
-                priority
-              />
-            </Link>
+        {/* Bottom Row: Logo, Nav, Mobile Menu Button (This part becomes sticky) */}
+        <header className="w-full bg-printibay-white shadow-sm sticky top-0 z-50">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="flex h-16 md:h-20 items-center justify-between">
+              <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Creative Design Homepage">
+                <Image
+                  src="/images/creative-design-logo.png"
+                  alt="Creative Design Logo"
+                  width={256}
+                  height={64}
+                  className="h-14 md:h-16 w-auto"
+                  priority
+                />
+              </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-x-4 xl:gap-x-5">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className={cn(
-                    "font-body text-[13px] uppercase tracking-wide font-medium text-printibay-charcoal/80 hover:text-printibay-orange transition-colors duration-200 py-2",
-                    pathname === link.href ? "text-printibay-orange" : "",
-                  )}
+              {/* Desktop Navigation */}
+              <nav className="hidden lg:flex items-center gap-x-4 xl:gap-x-5">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className={cn(
+                      "font-body text-[13px] uppercase tracking-wide font-medium text-printibay-charcoal/80 hover:text-printibay-orange transition-colors duration-200 py-2",
+                      pathname === link.href ? "text-printibay-orange" : "",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+
+              {/* Mobile Menu Button */}
+              <div className="flex items-center lg:hidden">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-printibay-charcoal hover:bg-printibay-orange/10"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open menu"
                 >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-
-            {/* Mobile Menu Button */}
-            <div className="flex items-center lg:hidden">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-printibay-charcoal hover:bg-printibay-orange/10"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open menu"
-              >
-                <Menu className="h-6 w-6" />
-              </Button>
+                  <Menu className="h-6 w-6" />
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      {/* Mobile Menu Overlay & Panel */}
+      {/* Mobile Menu Overlay & Panel (remains the same) */}
       <div
         className={cn(
           "fixed inset-0 z-[100] lg:hidden transition-all duration-300 ease-in-out",
@@ -140,9 +133,9 @@ export default function Header() {
               <Image
                 src="/images/creative-design-logo.png"
                 alt="Creative Design Logo"
-                width={150}
-                height={37}
-                className="h-8 w-auto"
+                width={180}
+                height={45}
+                className="h-10 w-auto"
               />
             </Link>
             <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">

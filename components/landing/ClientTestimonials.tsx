@@ -1,18 +1,18 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import Image from "next/image"
-import { Card } from "@/components/ui/card"
+import { Card } from "@/components/ui/card" // CardHeader and CardTitle removed as not directly used in final card structure
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, ArrowRight, Quote } from "lucide-react"
-import useEmblaCarousel, { type EmblaOptionsType } from "embla-carousel-react"
+import useEmblaCarousel, { type EmblaOptionsType, type EmblaCarouselType } from "embla-carousel-react"
+import Autoplay from "embla-carousel-autoplay"
 import { Skeleton } from "@/components/ui/skeleton"
 
 interface TestimonialItem {
   id: string
   clientName: string
-  logoQuery?: string
-  logoName?: string
+  logoQuery?: string // Used for generating placeholder if imageName is missing
+  imageName?: string // Actual image file name
   avatarFallback: string
   quote: string
   industry: string
@@ -23,72 +23,100 @@ const testimonialsData: TestimonialItem[] = [
     id: "t1",
     clientName: "Ahmed Al-Fahad",
     logoQuery: "Modern, abstract logo for an energy sector company, orange and charcoal colors",
-    logoName: "client-logo-energy.png",
+    imageName: "client-logo-energy.png",
     avatarFallback: "AA",
     quote:
-      "Creative Design's phenolic tags are unmatched in durability. They've become essential for our industrial sites.",
+      "Creative Design's phenolic tags are unmatched in durability. They've become essential for our industrial sites, streamlining operations and enhancing safety significantly.",
     industry: "Energy Sector",
   },
   {
     id: "t2",
     clientName: "Fatima Khalil",
-    avatarFallback: "FK", // No logo, will use fallback
+    avatarFallback: "FK",
+    logoQuery: "Friendly, approachable logo for a retail and logistics company, using printibay orange and soft gray",
+    // imageName: "client-logo-retail.png", // Example if image existed
     quote:
-      "The vehicle wraps transformed our delivery fleet into mobile advertisements. We've seen a noticeable increase in inquiries!",
+      "The vehicle wraps transformed our delivery fleet into mobile advertisements. We've seen a noticeable increase in inquiries and brand recognition across the city!",
     industry: "Retail & Logistics",
   },
   {
     id: "t3",
     clientName: "Youssef Ibrahim",
     logoQuery: "Elegant, minimalist logo for a real estate development company, charcoal and silver",
-    logoName: "client-logo-realestate.png",
+    imageName: "client-logo-realestate.png",
     avatarFallback: "YI",
     quote:
-      "Their attention to detail on our engraved signage for the new corporate office was exceptional. Truly premium quality.",
+      "Their attention to detail on our engraved signage for the new corporate office was exceptional. Truly premium quality that reflects our brand's standards.",
     industry: "Real Estate Development",
   },
   {
     id: "t4",
     clientName: "Layla Hassan",
-    logoQuery: "Vibrant and dynamic logo for an event management company, using printibay orange",
-    logoName: "client-logo-events.png",
+    logoQuery: "Vibrant and dynamic logo for an event management company, using printibay orange and a touch of teal",
+    imageName: "client-logo-events.png",
     avatarFallback: "LH",
     quote:
-      "Fast turnaround and excellent quality for our event banners and promotional materials. Creative Design is our go-to partner.",
+      "Fast turnaround and excellent quality for our event banners and promotional materials. Creative Design is our go-to partner for all major events.",
     industry: "Event Management",
+  },
+  {
+    id: "t5",
+    clientName: "Omar Abdullah",
+    avatarFallback: "OA",
+    logoQuery: "Strong, geometric logo for a construction firm, using dark gray and yellow ochre",
+    quote:
+      "The durability of their site signage and vehicle branding has been impressive, even in harsh weather conditions. Reliable and professional service every time.",
+    industry: "Construction & Engineering",
   },
 ]
 
 const OPTIONS: EmblaOptionsType = {
   loop: true,
   align: "start",
+  slidesToScroll: 1,
 }
 
 export default function ClientTestimonials() {
   const [isLoading, setIsLoading] = useState(true)
-  const [emblaRef, emblaApi] = useEmblaCarousel(OPTIONS)
+  const [emblaRef, emblaApi] = useEmblaCarousel(OPTIONS, [Autoplay({ delay: 5000, stopOnInteraction: true })])
+  const [prevBtnDisabled, setPrevBtnDisabled] = useState(true)
+  const [nextBtnDisabled, setNextBtnDisabled] = useState(true)
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 3300)
+    const timer = setTimeout(() => setIsLoading(false), 3300) // Keep existing load time
     return () => clearTimeout(timer)
   }, [])
 
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi])
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi])
 
+  const onSelect = useCallback((emblaApi: EmblaCarouselType) => {
+    setPrevBtnDisabled(!emblaApi.canScrollPrev())
+    setNextBtnDisabled(!emblaApi.canScrollNext())
+  }, [])
+
+  useEffect(() => {
+    if (!emblaApi) return
+    onSelect(emblaApi)
+    emblaApi.on("reInit", onSelect)
+    emblaApi.on("select", onSelect)
+  }, [emblaApi, onSelect])
+
   const SkeletonTestimonialCard = () => (
-    <Card className="h-full shadow-subtle flex flex-col p-6 md:p-8">
-      <Skeleton className="w-8 h-8 mb-4 rounded" /> {/* Quote icon placeholder */}
-      <div className="space-y-2 mb-6 flex-grow">
-        <Skeleton className="h-4 w-full rounded" />
-        <Skeleton className="h-4 w-full rounded" />
-        <Skeleton className="h-4 w-3/4 rounded" />
+    <Card className="h-full bg-white/70 backdrop-blur-sm border border-printibay-gray-medium/10 rounded-xl shadow-lg flex flex-col p-6 md:p-8">
+      <Skeleton className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-printibay-gray-medium/30 mb-5" />{" "}
+      {/* Quote icon placeholder */}
+      <div className="space-y-3 mb-6 flex-grow">
+        <Skeleton className="h-4 w-full rounded bg-printibay-gray-medium/30" />
+        <Skeleton className="h-4 w-full rounded bg-printibay-gray-medium/30" />
+        <Skeleton className="h-4 w-5/6 rounded bg-printibay-gray-medium/30" />
       </div>
-      <div className="flex items-center mt-auto pt-4 border-t border-printibay-gray-medium/50">
-        <Skeleton className="w-12 h-12 rounded-full mr-3" /> {/* Avatar/Logo placeholder */}
-        <div className="space-y-1">
-          <Skeleton className="h-5 w-32 rounded" /> {/* Name placeholder */}
-          <Skeleton className="h-3 w-24 rounded" /> {/* Industry placeholder */}
+      <div className="flex items-center mt-auto pt-5 border-t border-printibay-gray-medium/20">
+        <Skeleton className="w-12 h-12 md:w-14 md:h-14 rounded-full mr-4 bg-printibay-gray-medium/30" />{" "}
+        {/* Avatar/Logo placeholder */}
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-36 rounded bg-printibay-gray-medium/30" /> {/* Name placeholder */}
+          <Skeleton className="h-4 w-28 rounded bg-printibay-gray-medium/30" /> {/* Industry placeholder */}
         </div>
       </div>
     </Card>
@@ -96,22 +124,25 @@ export default function ClientTestimonials() {
 
   if (isLoading) {
     return (
-      <section id="testimonials" className="section-padding bg-printibay-gray-soft">
+      <section
+        id="testimonials"
+        className="section-padding bg-gradient-to-br from-printibay-white via-printibay-gray-soft/40 to-printibay-white relative overflow-hidden"
+      >
         <div className="container">
-          <Skeleton className="h-10 w-3/5 md:w-2/5 mx-auto mb-4 rounded" /> {/* Title placeholder */}
-          <Skeleton className="h-5 w-4/5 md:w-3/5 mx-auto mb-10 md:mb-12 rounded" /> {/* Subtitle placeholder */}
+          <div className="text-center mb-12 md:mb-16">
+            <Skeleton className="h-10 w-3/5 md:w-2/5 mx-auto mb-4 rounded bg-printibay-gray-medium/30" />
+            <Skeleton className="h-5 w-4/5 md:w-3/5 mx-auto rounded bg-printibay-gray-medium/30" />
+          </div>
           <div className="relative">
             <div className="flex -ml-4">
-              {Array.from({ length: 3 }).map(
-                (
-                  _,
-                  index, // Show 3 skeleton cards
-                ) => (
-                  <div key={index} className="flex-[0_0_100%] md:flex-[0_0_50%] lg:flex-[0_0_33.33%] pl-4">
-                    <SkeletonTestimonialCard />
-                  </div>
-                ),
-              )}
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="flex-[0_0_100%] sm:flex-[0_0_50%] md:flex-[0_0_50%] lg:flex-[0_0_33.33%] pl-4 py-2"
+                >
+                  <SkeletonTestimonialCard />
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -120,44 +151,55 @@ export default function ClientTestimonials() {
   }
 
   return (
-    <section id="testimonials" className="section-padding bg-printibay-gray-soft">
-      <div className="container">
-        <h2 className="section-title">Trusted by Leading Brands</h2>
-        <p className="section-subtitle">
-          Hear what our clients in Saudi Arabia say about our commitment to quality and service.
-        </p>
+    <section
+      id="testimonials"
+      className="section-padding bg-gradient-to-br from-printibay-white via-printibay-gray-soft/40 to-printibay-white relative overflow-hidden"
+    >
+      {/* Background decorative elements */}
+      <div className="absolute -top-1/3 -left-1/4 w-3/5 h-3/5 bg-printibay-orange/5 rounded-full blur-3xl opacity-70"></div>
+      <div className="absolute -bottom-1/3 -right-1/4 w-3/5 h-3/5 bg-printibay-charcoal/5 rounded-full blur-3xl opacity-60"></div>
+
+      <div className="container relative z-10">
+        {/* Enhanced header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-3 mb-6">
+            <div className="w-12 h-px bg-gradient-to-r from-transparent to-printibay-orange"></div>
+            <span className="text-printibay-orange font-mono text-xs tracking-[0.2em] uppercase font-semibold">
+              Client Voices
+            </span>
+            <div className="w-12 h-px bg-gradient-to-l from-transparent to-printibay-orange"></div>
+          </div>
+          <h2 className="font-heading text-4xl md:text-5xl font-bold text-printibay-charcoal mb-6 tracking-tight">
+            Trusted by Leading Brands
+          </h2>
+          <p className="text-lg text-printibay-charcoal/70 max-w-2xl mx-auto leading-relaxed">
+            Hear what our clients in Saudi Arabia say about our commitment to quality, innovation, and service.
+          </p>
+        </div>
 
         <div className="relative">
-          <div className="overflow-hidden" ref={emblaRef}>
+          <div className="overflow-hidden -mx-2 md:-mx-4" ref={emblaRef}>
             <div className="flex -ml-4">
               {testimonialsData.map((testimonial) => (
-                <div key={testimonial.id} className="flex-[0_0_100%] md:flex-[0_0_50%] lg:flex-[0_0_33.33%] pl-4">
-                  <Card className="h-full shadow-subtle flex flex-col p-6 md:p-8">
-                    <Quote className="w-8 h-8 text-printibay-orange/30 mb-4 transform scale-x-[-1]" />
-                    <p className="font-body text-base text-printibay-charcoal/80 leading-relaxed mb-6 flex-grow">
+                <div
+                  key={testimonial.id}
+                  className="flex-[0_0_100%] sm:flex-[0_0_50%] md:flex-[0_0_50%] lg:flex-[0_0_33.33%] pl-4 py-2" // py-2 for shadow visibility
+                >
+                  <Card className="h-full bg-white/80 backdrop-blur-md border border-printibay-gray-medium/20 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 ease-out transform hover:-translate-y-1.5 flex flex-col p-6 md:p-8 relative overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-printibay-orange via-printibay-orange/70 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <Quote className="w-10 h-10 md:w-12 md:h-12 text-printibay-orange/25 mb-5 md:mb-6 transform scale-x-[-1] group-hover:text-printibay-orange/30 transition-colors duration-300" />
+                    <p className="font-body text-base md:text-lg text-printibay-charcoal/90 leading-relaxed mb-8 flex-grow">
                       "{testimonial.quote}"
                     </p>
-                    <div className="flex items-center mt-auto pt-4 border-t border-printibay-gray-medium/50">
-                      {testimonial.logoName ? (
-                        <div className="relative w-12 h-12 rounded-full overflow-hidden mr-3 bg-printibay-gray-medium">
-                          <Image
-                            src={`/images/clients/${testimonial.logoName}`}
-                            alt={`${testimonial.clientName} logo`}
-                            layout="fill"
-                            objectFit="contain"
-                            className="p-1"
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-12 h-12 rounded-full bg-printibay-orange text-printibay-white flex items-center justify-center font-heading text-lg mr-3">
-                          {testimonial.avatarFallback}
-                        </div>
-                      )}
+                    <div className="flex items-center mt-auto pt-6 border-t border-printibay-gray-medium/30">
+                      <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-printibay-orange to-orange-500 text-printibay-white flex items-center justify-center font-heading text-xl md:text-2xl mr-4 shadow-md">
+                        {testimonial.avatarFallback}
+                      </div>
                       <div>
-                        <h4 className="font-heading text-md font-semibold text-printibay-charcoal">
+                        <h4 className="font-heading text-lg md:text-xl font-bold text-printibay-charcoal group-hover:text-printibay-orange transition-colors duration-300">
                           {testimonial.clientName}
                         </h4>
-                        <p className="font-body text-xs text-printibay-orange">{testimonial.industry}</p>
+                        <p className="font-body text-sm text-printibay-orange font-medium">{testimonial.industry}</p>
                       </div>
                     </div>
                   </Card>
@@ -169,20 +211,32 @@ export default function ClientTestimonials() {
             variant="outline"
             size="icon"
             onClick={scrollPrev}
-            className="absolute top-1/2 -translate-y-1/2 left-[-16px] md:left-[-24px] z-10 bg-printibay-white shadow-md hover:bg-printibay-gray-soft"
+            disabled={prevBtnDisabled}
+            className="absolute top-1/2 -translate-y-1/2 left-[-20px] md:left-[-28px] z-10 w-11 h-11 md:w-12 md:h-12 rounded-full border-2 border-printibay-orange/40 hover:border-printibay-orange bg-white/80 backdrop-blur-sm hover:bg-printibay-orange/10 text-printibay-orange transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Previous Testimonial"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5 md:h-6 md:w-6" />
           </Button>
           <Button
             variant="outline"
             size="icon"
             onClick={scrollNext}
-            className="absolute top-1/2 -translate-y-1/2 right-[-16px] md:right-[-24px] z-10 bg-printibay-white shadow-md hover:bg-printibay-gray-soft"
+            disabled={nextBtnDisabled}
+            className="absolute top-1/2 -translate-y-1/2 right-[-20px] md:right-[-28px] z-10 w-11 h-11 md:w-12 md:h-12 rounded-full border-2 border-printibay-orange/40 hover:border-printibay-orange bg-white/80 backdrop-blur-sm hover:bg-printibay-orange/10 text-printibay-orange transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
             aria-label="Next Testimonial"
           >
-            <ArrowRight className="h-5 w-5" />
+            <ArrowRight className="h-5 w-5 md:h-6 md:w-6" />
           </Button>
+        </div>
+        {/* Bottom decorative element */}
+        <div className="text-center mt-16">
+          <div className="inline-flex items-center gap-4">
+            <div className="w-20 h-px bg-gradient-to-r from-transparent via-printibay-charcoal/20 to-transparent"></div>
+            <span className="text-printibay-charcoal/40 font-mono text-xs tracking-widest uppercase">
+              Real Experiences, Real Results
+            </span>
+            <div className="w-20 h-px bg-gradient-to-l from-transparent via-printibay-charcoal/20 to-transparent"></div>
+          </div>
         </div>
       </div>
     </section>
