@@ -1,0 +1,52 @@
+{
+  "kind": "collectionType",
+  "collectionName": "product_highlights",
+  "info": {
+    "singularName": "product-highlight",
+    "pluralName": "product-highlights",
+    "displayName": "Product Highlight"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "required": true
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images",
+        "files"
+      ]
+    },
+    "materials": {
+      "type": "json",
+      "required": true
+    },
+    "crafts": {
+      "type": "json",
+      "required": true
+    },
+    "accessories": {
+      "type": "json",
+      "required": true
+    },
+    "productLink": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "required": true
+    },
+    "displayOrder": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}

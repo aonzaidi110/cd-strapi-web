@@ -1,0 +1,55 @@
+{
+  "kind": "collectionType",
+  "collectionName": "client_testimonials",
+  "info": {
+    "singularName": "client-testimonial",
+    "pluralName": "client-testimonials",
+    "displayName": "Client Testimonial"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "clientName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "required": true
+    },
+    "quote": {
+      "type": "text",
+      "minLength": 1,
+      "maxLength": 1000,
+      "required": true
+    },
+    "industry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "required": true
+    },
+    "avatarFallback": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5,
+      "required": true
+    },
+    "clientLogo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files"
+      ]
+    },
+    "displayOrder": {
+      "type": "integer",
+      "default": 0
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

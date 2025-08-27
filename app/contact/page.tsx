@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+// ...existing code...
+import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 "use client"
 
 import { useState, type FormEvent } from "react"
@@ -239,7 +242,7 @@ export default function ContactPage() {
           </p>
           <div className="relative w-full max-w-4xl h-64 md:h-96 mx-auto rounded-xl overflow-hidden shadow-xl border border-printibay-gray-medium/20">
             <Image
-              src="/placeholder.svg?width=600&height=400"
+              src="/image.png"
               alt="Our Location on Map"
               layout="fill"
               objectFit="cover"

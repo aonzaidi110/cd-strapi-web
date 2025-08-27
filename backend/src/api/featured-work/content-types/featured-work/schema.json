@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "featured_works",
+  "info": {
+    "singularName": "featured-work",
+    "pluralName": "featured-works",
+    "displayName": "Featured Work"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "required": true
+    },
+    "description": {
+      "type": "text",
+      "minLength": 1,
+      "maxLength": 500,
+      "required": true
+    },
+    "tag": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "required": true
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images",
+        "files"
+      ]
+    }
+  }
+}
