@@ -1,0 +1,22 @@
+{
+  "kind": "singleType",
+  "collectionName": "contact_map",
+  "info": {
+    "singularName": "contact-map",
+    "pluralName": "contact-maps",
+    "displayName": "Contact Map"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": { "type": "string", "required": true },
+    "subtitle": { "type": "text" },
+    "mapImage": { "type": "media", "multiple": false, "allowedTypes": ["images"] },
+    "mapLinkText": { "type": "string", "default": "Open in Google Maps" },
+    "mapLinkUrl": { "type": "string" }
+  }
+}
+
+

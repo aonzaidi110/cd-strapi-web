@@ -49,7 +49,7 @@ export interface StrapiProduct {
   title: string;
   slug: string;
   description: string;
-  icon: StrapiMedia | null;
+  image: StrapiMedia | null;  // Changed from icon to image to match Strapi schema
   heroTitle?: string;
   heroSubtitle?: string;
   heroImages?: StrapiMedia[];
@@ -105,7 +105,7 @@ export interface Product {
 export function transformStrapiProduct(strapiProduct: StrapiProduct): Product {
   try {
     // Strapi v5 has flattened structure - no nested attributes
-    const iconData = strapiProduct.icon;
+    const imageData = strapiProduct.image;  // Changed from icon to image
     const heroImagesData = strapiProduct.heroImages;
 
     return {
@@ -113,11 +113,11 @@ export function transformStrapiProduct(strapiProduct: StrapiProduct): Product {
       title: strapiProduct.title || '',
       slug: strapiProduct.slug || '',
       description: strapiProduct.description || '',
-      icon: iconData ? {
-        url: iconData.url || '',
-        alt: iconData.alternativeText || strapiProduct.title || '',
-        width: iconData.width || 0,
-        height: iconData.height || 0,
+      icon: imageData ? {  // Still using icon in the frontend interface for consistency
+        url: imageData.url || '',
+        alt: imageData.alternativeText || strapiProduct.title || '',
+        width: imageData.width || 0,
+        height: imageData.height || 0,
       } : undefined,
       heroTitle: strapiProduct.heroTitle || undefined,
       heroSubtitle: strapiProduct.heroSubtitle || undefined,

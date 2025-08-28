@@ -1,0 +1,40 @@
+{
+  "kind": "singleType",
+  "collectionName": "contact_heros",
+  "info": {
+    "singularName": "contact-hero",
+    "pluralName": "contact-heros",
+    "displayName": "Contact Hero"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "required": true
+    },
+    "subtitle": {
+      "type": "text",
+      "minLength": 1,
+      "maxLength": 500,
+      "required": true
+    },
+    "bannerImage": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images",
+        "files"
+      ]
+    },
+    "primaryButtonText": {
+      "type": "string",
+      "default": "Send Message"
+    }
+  }
+}

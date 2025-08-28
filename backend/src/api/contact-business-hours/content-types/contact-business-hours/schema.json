@@ -1,0 +1,17 @@
+{
+  "kind": "singleType",
+  "collectionName": "contact_business_hours",
+  "info": {
+    "singularName": "contact-business-hours",
+    "pluralName": "contact-business-hours-entries",
+    "displayName": "Contact Business Hours"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": { "type": "string", "required": true },
+    "lines": { "type": "text", "required": true }
+  }
+}

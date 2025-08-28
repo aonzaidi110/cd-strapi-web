@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState, type FormEvent, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
@@ -18,6 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { UploadCloud, Loader2, CheckCircle, Mail, Phone, MapPin } from "lucide-react"
+import type { QuoteHero } from "@/lib/types/quote-hero"
+import type { QuoteContactInfo } from "@/lib/types/quote-contact-info"
 
 interface QuoteCategory {
   id: string
@@ -61,16 +63,40 @@ export default function RequestQuotePage() {
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  const [hero, setHero] = useState<QuoteHero | null>(null)
+  const [contactInfo, setContactInfo] = useState<QuoteContactInfo | null>(null)
+
+  useEffect(() => {
+    let isMounted = true
+    fetch('/api/quote-hero', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!isMounted) return
+        if (json?.success && json?.data) setHero(json.data as QuoteHero)
+      })
+      .catch(() => {})
+
+    fetch('/api/quote-contact-info', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (!isMounted) return
+        if (json?.success && json?.data) setContactInfo(json.data as QuoteContactInfo)
+      })
+      .catch(() => {})
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setSubmitSuccess(false)
     setSubmitError(null)
 
-    // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1500))
 
-    // Simulate success/failure
     if (email.includes("error")) {
       setSubmitError("Failed to send quote request. Please try again later.")
     } else {
@@ -86,7 +112,6 @@ export default function RequestQuotePage() {
         agreedToTerms,
       })
       setSubmitSuccess(true)
-      // Reset form fields after a short delay
       setTimeout(() => {
         setFullName("")
         setEmail("")
@@ -121,18 +146,17 @@ export default function RequestQuotePage() {
             </BreadcrumbList>
           </Breadcrumb>
           <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-printibay-charcoal mb-6">
-            Request a Custom Quote
+            {hero?.title || 'Request a Custom Quote'}
           </h1>
           <p className="font-body text-lg md:text-xl text-printibay-charcoal/80 max-w-3xl mx-auto mb-8">
-            Tell us about your project, and our team will provide a personalized quote tailored to your specific needs
-            and requirements.
+            {hero?.subtitle || 'Tell us about your project, and our team will provide a personalized quote tailored to your specific needs and requirements.'}
           </p>
           <div className="relative w-full max-w-4xl h-64 md:h-80 mx-auto rounded-xl overflow-hidden shadow-xl border border-printibay-gray-medium/20">
             <Image
-              src="/placeholder.svg?width=1000&height=400"
-              alt="Request a Quote"
-              layout="fill"
-              objectFit="cover"
+              src={hero?.bannerImage?.url ? (hero.bannerImage.url.startsWith('http') ? hero.bannerImage.url : `${process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'}${hero.bannerImage.url}`) : "/placeholder.svg?width=1000&height=400"}
+              alt={hero?.bannerImage?.alt || "Request a Quote"}
+              fill
+              style={{ objectFit: 'cover' }}
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
@@ -147,23 +171,22 @@ export default function RequestQuotePage() {
             {/* Left Column: Contact Info / Intro */}
             <div className="lg:col-span-1 space-y-8">
               <div className="bg-white p-6 rounded-lg shadow-lg border border-printibay-gray-medium/20">
-                <h2 className="font-heading text-2xl font-bold text-printibay-charcoal mb-4">Get Started</h2>
+                <h2 className="font-heading text-2xl font-bold text-printibay-charcoal mb-4">{contactInfo?.title || 'Get Started'}</h2>
                 <p className="font-body text-printibay-charcoal/75 mb-6">
-                  Fill out the form to provide us with details about your project. The more information you provide, the
-                  more accurate our quote will be.
+                  {contactInfo?.description || 'Fill out the form to provide us with details about your project. The more information you provide, the more accurate our quote will be.'}
                 </p>
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 text-printibay-charcoal/80">
                     <Phone className="w-5 h-5 text-printibay-orange" />
-                    <span>+966 59 876 9111</span>
+                    <span>{contactInfo?.phone || '+966 59 876 9111'}</span>
                   </div>
                   <div className="flex items-center gap-3 text-printibay-charcoal/80">
                     <Mail className="w-5 h-5 text-printibay-orange" />
-                    <span>cdesign.ksa@gmail.com</span>
+                    <span>{contactInfo?.email || 'cdesign.ksa@gmail.com'}</span>
                   </div>
                   <div className="flex items-start gap-3 text-printibay-charcoal/80">
                     <MapPin className="w-5 h-5 text-printibay-orange mt-0.5" />
-                    <span>60 Street Front of ABYAT, Saudi Arabia</span>
+                    <span>{contactInfo?.address || '60 Street Front of ABYAT, Saudi Arabia'}</span>
                   </div>
                 </div>
               </div>
@@ -380,7 +403,7 @@ export default function RequestQuotePage() {
                           Submitting Request...
                         </>
                       ) : (
-                        "Submit Quote Request"
+                        hero?.primaryButtonText || "Submit Quote Request"
                       )}
                     </Button>
                   </fieldset>

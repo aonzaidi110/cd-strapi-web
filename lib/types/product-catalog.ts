@@ -11,7 +11,7 @@ export interface StrapiProduct {
   title: string;
   slug: string;
   description: string;
-  icon?: StrapiMedia;
+  image?: StrapiMedia;  // Changed from icon to image to match Strapi schema
   displayOrder?: number;
   product_category?: StrapiProductCategory;
   createdAt: string;
@@ -111,18 +111,18 @@ export interface ProductCategory {
 // Transform functions
 export function transformStrapiProduct(strapiProduct: StrapiProduct): ProductItem {
   try {
-    const iconData = strapiProduct.icon;
+    const imageData = strapiProduct.image;  // Changed from icon to image
 
     return {
       id: strapiProduct.id,
       title: strapiProduct.title || '',
       slug: strapiProduct.slug || '',
       description: strapiProduct.description || '',
-      icon: iconData ? {
-        url: iconData.url || '',
-        alt: iconData.alternativeText || strapiProduct.title || '',
-        width: iconData.width || 400,
-        height: iconData.height || 300,
+      icon: imageData ? {  // Still using icon in the frontend interface for consistency
+        url: imageData.url || '',
+        alt: imageData.alternativeText || strapiProduct.title || '',
+        width: imageData.width || 400,
+        height: imageData.height || 300,
       } : undefined,
       displayOrder: strapiProduct.displayOrder ?? 0,
       categoryId: strapiProduct.product_category?.id,

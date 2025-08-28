@@ -1,0 +1,30 @@
+{
+  "kind": "singleType",
+  "collectionName": "contact_form_configs",
+  "info": {
+    "singularName": "contact-form-config",
+    "pluralName": "contact-form-configs",
+    "displayName": "Contact Form Config"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "formTitle": { "type": "string", "required": true },
+    "fullNameLabel": { "type": "string", "required": true },
+    "fullNamePlaceholder": { "type": "string" },
+    "emailLabel": { "type": "string", "required": true },
+    "emailPlaceholder": { "type": "string" },
+    "subjectLabel": { "type": "string" },
+    "subjectPlaceholder": { "type": "string" },
+    "messageLabel": { "type": "string", "required": true },
+    "messagePlaceholder": { "type": "string" },
+    "submitButtonText": { "type": "string", "required": true },
+    "submittingText": { "type": "string" },
+    "successTitle": { "type": "string" },
+    "successBody": { "type": "text" },
+    "successButtonText": { "type": "string" },
+    "errorMessage": { "type": "string" }
+  }
+}

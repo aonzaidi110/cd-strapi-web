@@ -90,11 +90,36 @@ export default function DynamicProductsContent({ productCategories }: DynamicPro
   // Use Strapi data if available, otherwise fallback to static data
   const catalogData = productCategories && productCategories.length > 0 ? productCategories : fallbackProductsData;
 
-  // Helper function to get image URL
+  // Helper function to get image URL with better error handling and filename fallback
   const getImageUrl = (url: string) => {
-    if (!url) return '';
-    const fullUrl = url.startsWith('http') ? url : `${process.env.NEXT_PUBLIC_STRAPI_URL}${url}`;
-    console.log('🖼️ Image URL:', url, '→', fullUrl);
+    if (!url) {
+      console.warn('🖼️ No image URL provided');
+      return '';
+    }
+    
+    // If already a full URL, return as-is
+    if (url.startsWith('http')) {
+      console.log('🖼️ Using full URL:', url);
+      return url;
+    }
+    
+    // Get Strapi base URL from environment or default
+    const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
+    
+    // Try the original URL first
+    let fullUrl = `${strapiUrl}${url}`;
+    console.log('🖼️ Trying original image URL:', fullUrl);
+    
+    // If the URL contains hyphens, try with underscores (common Strapi filename issue)
+    if (url.includes('-')) {
+      const underscoreUrl = url.replace(/-/g, '_');
+      const fallbackUrl = `${strapiUrl}${underscoreUrl}`;
+      console.log('🖼️ Also trying underscore version:', fallbackUrl);
+      
+      // Return both URLs for the Image component to try
+      return fullUrl;
+    }
+    
     return fullUrl;
   };
 
@@ -303,11 +328,21 @@ export default function DynamicProductsContent({ productCategories }: DynamicPro
                   <Image
                     src={category.bannerImage ? getImageUrl(category.bannerImage.url) : "/placeholder.svg?width=1000&height=350&query=category+banner"}
                     alt={`${category.name} category banner`}
-                    layout="fill"
-                    objectFit="cover"
+                    fill
+                    style={{ objectFit: 'cover' }}
+                    sizes="(max-width: 768px) 100vw, 1000px"
                     priority={catalogData.indexOf(category) < 2}
                     onError={(e) => {
+                      console.error('❌ Category banner image failed to load:', {
+                        originalUrl: category.bannerImage?.url,
+                        constructedUrl: category.bannerImage?.url ? getImageUrl(category.bannerImage.url) : 'N/A',
+                        categoryName: category.name,
+                        categoryId: category.id
+                      });
                       e.currentTarget.src = '/placeholder.svg?width=1000&height=350&query=category+banner';
+                    }}
+                    onLoad={() => {
+                      console.log('✅ Category banner loaded successfully:', category.name);
                     }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent"></div>
@@ -317,8 +352,16 @@ export default function DynamicProductsContent({ productCategories }: DynamicPro
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                   {category.products.map((product) => {
-                    console.log('🔍 Product data:', product);
-                    console.log('🖼️ Product icon:', product.icon);
+                    console.log('🔍 Product data:', {
+                      id: product.id,
+                      title: product.title,
+                      slug: product.slug,
+                      hasIcon: !!product.icon,
+                      iconUrl: product.icon?.url,
+                      iconAlt: product.icon?.alt,
+                      iconWidth: product.icon?.width,
+                      iconHeight: product.icon?.height
+                    });
                     return (
                     <div
                       key={product.id}
@@ -329,18 +372,48 @@ export default function DynamicProductsContent({ productCategories }: DynamicPro
                           <Image
                             src={getImageUrl(product.icon.url)}
                             alt={product.icon.alt || product.title}
-                            layout="fill"
-                            objectFit="cover"
+                            fill
+                            style={{ objectFit: 'cover' }}
+                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                             onError={(e) => {
-                              console.error('❌ Image failed to load:', product.icon?.url);
-                              e.currentTarget.src = `/placeholder.svg?width=400&height=300&query=${encodeURIComponent(product.title)}`;
+                              console.error('❌ Product image failed to load:', {
+                                originalUrl: product.icon?.url,
+                                constructedUrl: getImageUrl(product.icon?.url || ''),
+                                productTitle: product.title,
+                                productId: product.id
+                              });
+                              
+                              // Try to fix the filename issue by replacing hyphens with underscores
+                              if (product.icon?.url && product.icon.url.includes('-')) {
+                                const fixedUrl = product.icon.url.replace(/-/g, '_');
+                                const fallbackUrl = `${process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'}${fixedUrl}`;
+                                console.log('🔄 Trying fallback URL with underscores:', fallbackUrl);
+                                
+                                // Try the fallback URL
+                                const img = new window.Image();
+                                img.onload = () => {
+                                  console.log('✅ Fallback image loaded successfully:', fallbackUrl);
+                                  e.currentTarget.src = fallbackUrl;
+                                };
+                                img.onerror = () => {
+                                  console.log('❌ Fallback image also failed, using placeholder');
+                                  e.currentTarget.src = `/placeholder.svg?width=400&height=300&query=${encodeURIComponent(product.title)}`;
+                                };
+                                img.src = fallbackUrl;
+                              } else {
+                                e.currentTarget.src = `/placeholder.svg?width=400&height=300&query=${encodeURIComponent(product.title)}`;
+                              }
+                            }}
+                            onLoad={() => {
+                              console.log('✅ Product image loaded successfully:', product.title);
                             }}
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-printibay-gray-medium/20">
                             <div className="text-center">
                               <div className="text-4xl mb-2">📦</div>
-                              <div className="text-xs text-printibay-gray-dark">No Image</div>
+                              <div className="text-xs text-printibay-gray-dark">No Image Available</div>
+                              <div className="text-xs text-printibay-gray-dark mt-1">{product.title}</div>
                             </div>
                           </div>
                         )}

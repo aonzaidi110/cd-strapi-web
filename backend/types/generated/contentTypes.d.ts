@@ -465,6 +465,155 @@ export interface ApiClientTestimonialClientTestimonial
   };
 }
 
+export interface ApiContactBusinessHoursContactBusinessHours
+  extends Struct.SingleTypeSchema {
+  collectionName: 'contact_business_hours';
+  info: {
+    displayName: 'Contact Business Hours';
+    pluralName: 'contact-business-hours-entries';
+    singularName: 'contact-business-hours';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    lines: Schema.Attribute.Text & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::contact-business-hours.contact-business-hours'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiContactFormConfigContactFormConfig
+  extends Struct.SingleTypeSchema {
+  collectionName: 'contact_form_configs';
+  info: {
+    displayName: 'Contact Form Config';
+    pluralName: 'contact-form-configs';
+    singularName: 'contact-form-config';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    emailLabel: Schema.Attribute.String & Schema.Attribute.Required;
+    emailPlaceholder: Schema.Attribute.String;
+    errorMessage: Schema.Attribute.String;
+    formTitle: Schema.Attribute.String & Schema.Attribute.Required;
+    fullNameLabel: Schema.Attribute.String & Schema.Attribute.Required;
+    fullNamePlaceholder: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::contact-form-config.contact-form-config'
+    > &
+      Schema.Attribute.Private;
+    messageLabel: Schema.Attribute.String & Schema.Attribute.Required;
+    messagePlaceholder: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    subjectLabel: Schema.Attribute.String;
+    subjectPlaceholder: Schema.Attribute.String;
+    submitButtonText: Schema.Attribute.String & Schema.Attribute.Required;
+    submittingText: Schema.Attribute.String;
+    successBody: Schema.Attribute.Text;
+    successButtonText: Schema.Attribute.String;
+    successTitle: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiContactHeroContactHero extends Struct.SingleTypeSchema {
+  collectionName: 'contact_heros';
+  info: {
+    displayName: 'Contact Hero';
+    pluralName: 'contact-heros';
+    singularName: 'contact-hero';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    bannerImage: Schema.Attribute.Media<'images' | 'files'> &
+      Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::contact-hero.contact-hero'
+    > &
+      Schema.Attribute.Private;
+    primaryButtonText: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Send Message'>;
+    publishedAt: Schema.Attribute.DateTime;
+    subtitle: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 500;
+        minLength: 1;
+      }>;
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+        minLength: 1;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiContactMapContactMap extends Struct.SingleTypeSchema {
+  collectionName: 'contact_map';
+  info: {
+    displayName: 'Contact Map';
+    pluralName: 'contact-maps';
+    singularName: 'contact-map';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::contact-map.contact-map'
+    > &
+      Schema.Attribute.Private;
+    mapImage: Schema.Attribute.Media<'images'>;
+    mapLinkText: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Open in Google Maps'>;
+    mapLinkUrl: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    subtitle: Schema.Attribute.Text;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiFeaturedWorkFeaturedWork
   extends Struct.CollectionTypeSchema {
   collectionName: 'featured_works';
@@ -744,7 +893,7 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
         minLength: 1;
       }>;
     displayOrder: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
-    image: Schema.Attribute.Media<'images' | 'files' | 'audios' | 'videos'> &
+    image: Schema.Attribute.Media<'images' | 'files'> &
       Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -763,6 +912,135 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
       Schema.Attribute.Unique &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 255;
+        minLength: 1;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiProductsHeroProductsHero extends Struct.SingleTypeSchema {
+  collectionName: 'products_heros';
+  info: {
+    displayName: 'Products Hero';
+    pluralName: 'products-heros';
+    singularName: 'products-hero';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    bannerImage: Schema.Attribute.Media<'images' | 'files'> &
+      Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::products-hero.products-hero'
+    > &
+      Schema.Attribute.Private;
+    primaryButtonText: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Browse Products'>;
+    publishedAt: Schema.Attribute.DateTime;
+    subtitle: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 500;
+        minLength: 1;
+      }>;
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+        minLength: 1;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiQuoteContactInfoQuoteContactInfo
+  extends Struct.SingleTypeSchema {
+  collectionName: 'quote_contact_infos';
+  info: {
+    displayName: 'Quote Contact Info';
+    pluralName: 'quote-contact-infos';
+    singularName: 'quote-contact-info';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    address: Schema.Attribute.String & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 600;
+        minLength: 1;
+      }>;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::quote-contact-info.quote-contact-info'
+    > &
+      Schema.Attribute.Private;
+    phone: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+        minLength: 1;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiQuoteHeroQuoteHero extends Struct.SingleTypeSchema {
+  collectionName: 'quote_heros';
+  info: {
+    displayName: 'Quote Hero';
+    pluralName: 'quote-heros';
+    singularName: 'quote-hero';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    bannerImage: Schema.Attribute.Media<'images' | 'files'> &
+      Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::quote-hero.quote-hero'
+    > &
+      Schema.Attribute.Private;
+    primaryButtonText: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Submit Quote Request'>;
+    publishedAt: Schema.Attribute.DateTime;
+    subtitle: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 500;
+        minLength: 1;
+      }>;
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
         minLength: 1;
       }>;
     updatedAt: Schema.Attribute.DateTime;
@@ -854,6 +1132,49 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
       'manyToOne',
       'api::service-category.service-category'
     >;
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+        minLength: 1;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiServicesHeroServicesHero extends Struct.SingleTypeSchema {
+  collectionName: 'services_heros';
+  info: {
+    displayName: 'Services Hero';
+    pluralName: 'services-heros';
+    singularName: 'services-hero';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    bannerImage: Schema.Attribute.Media<'images' | 'files'> &
+      Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::services-hero.services-hero'
+    > &
+      Schema.Attribute.Private;
+    primaryButtonText: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Explore Services'>;
+    publishedAt: Schema.Attribute.DateTime;
+    subtitle: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 500;
+        minLength: 1;
+      }>;
     title: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
@@ -1377,6 +1698,10 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::client-testimonial.client-testimonial': ApiClientTestimonialClientTestimonial;
+      'api::contact-business-hours.contact-business-hours': ApiContactBusinessHoursContactBusinessHours;
+      'api::contact-form-config.contact-form-config': ApiContactFormConfigContactFormConfig;
+      'api::contact-hero.contact-hero': ApiContactHeroContactHero;
+      'api::contact-map.contact-map': ApiContactMapContactMap;
       'api::featured-work.featured-work': ApiFeaturedWorkFeaturedWork;
       'api::gallery-category.gallery-category': ApiGalleryCategoryGalleryCategory;
       'api::gallery.gallery': ApiGalleryGallery;
@@ -1384,8 +1709,12 @@ declare module '@strapi/strapi' {
       'api::product-category.product-category': ApiProductCategoryProductCategory;
       'api::product-highlight.product-highlight': ApiProductHighlightProductHighlight;
       'api::product.product': ApiProductProduct;
+      'api::products-hero.products-hero': ApiProductsHeroProductsHero;
+      'api::quote-contact-info.quote-contact-info': ApiQuoteContactInfoQuoteContactInfo;
+      'api::quote-hero.quote-hero': ApiQuoteHeroQuoteHero;
       'api::service-category.service-category': ApiServiceCategoryServiceCategory;
       'api::service.service': ApiServiceService;
+      'api::services-hero.services-hero': ApiServicesHeroServicesHero;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

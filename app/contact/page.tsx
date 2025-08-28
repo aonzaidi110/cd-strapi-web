@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState, type FormEvent, useEffect as useEffectReact } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
@@ -19,6 +19,10 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Loader2, CheckCircle, Mail, Phone, MapPin } from "lucide-react"
+import type { ContactHero } from "@/lib/types/contact-hero"
+import type { ContactFormConfig } from "@/lib/types/contact-form-config"
+import type { ContactBusinessHours } from "@/lib/types/contact-business-hours"
+import type { ContactMap } from "@/lib/types/contact-map"
 
 export default function ContactPage() {
   const [fullName, setFullName] = useState("")
@@ -28,6 +32,36 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const [hero, setHero] = useState<ContactHero | null>(null)
+  const [formConfig, setFormConfig] = useState<ContactFormConfig | null>(null)
+  const [businessHours, setBusinessHours] = useState<ContactBusinessHours | null>(null)
+  const [contactMap, setContactMap] = useState<ContactMap | null>(null)
+
+  useEffectReact(() => {
+    let isMounted = true
+    fetch('/api/contact-hero', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => { if (isMounted && json?.success && json?.data) setHero(json.data as ContactHero) })
+      .catch(() => {})
+
+    fetch('/api/contact-form-config', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => { if (isMounted && json?.success && json?.data) setFormConfig(json.data as ContactFormConfig) })
+      .catch(() => {})
+
+    fetch('/api/contact-business-hours', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => { if (isMounted && json?.success && json?.data) setBusinessHours(json.data as ContactBusinessHours) })
+      .catch(() => {})
+
+    fetch('/api/contact-map', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => { if (isMounted && json?.success && json?.data) setContactMap(json.data as ContactMap) })
+      .catch(() => {})
+
+    return () => { isMounted = false }
+  }, [])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -40,22 +74,11 @@ export default function ContactPage() {
 
     // Simulate success/failure
     if (email.includes("error")) {
-      setSubmitError("Failed to send message. Please try again later.")
+      setSubmitError(formConfig?.errorMessage || "Failed to send message. Please try again later.")
     } else {
-      console.log("Contact Message Submitted:", {
-        fullName,
-        email,
-        subject,
-        message,
-      })
+      console.log("Contact Message Submitted:", { fullName, email, subject, message })
       setSubmitSuccess(true)
-      // Reset form fields after a short delay
-      setTimeout(() => {
-        setFullName("")
-        setEmail("")
-        setSubject("")
-        setMessage("")
-      }, 500)
+      setTimeout(() => { setFullName(""); setEmail(""); setSubject(""); setMessage("") }, 500)
     }
     setIsSubmitting(false)
   }
@@ -79,18 +102,17 @@ export default function ContactPage() {
             </BreadcrumbList>
           </Breadcrumb>
           <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-printibay-charcoal mb-6">
-            Get in Touch
+            {hero?.title || 'Get in Touch'}
           </h1>
           <p className="font-body text-lg md:text-xl text-printibay-charcoal/80 max-w-3xl mx-auto mb-8">
-            We're here to help with all your printing and branding needs. Reach out to us with your questions, project
-            inquiries, or feedback.
+            {hero?.subtitle || "We're here to help with all your printing and branding needs. Reach out to us with your questions, project inquiries, or feedback."}
           </p>
           <div className="relative w-full max-w-4xl h-64 md:h-80 mx-auto rounded-xl overflow-hidden shadow-xl border border-printibay-gray-medium/20">
             <Image
-              src="/placeholder.svg?width=1000&height=400"
-              alt="Contact Us Banner"
-              layout="fill"
-              objectFit="cover"
+              src={hero?.bannerImage?.url ? (hero.bannerImage.url.startsWith('http') ? hero.bannerImage.url : `${process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'}${hero.bannerImage.url}`) : "/placeholder.svg?width=1000&height=400"}
+              alt={hero?.bannerImage?.alt || "Contact Us Banner"}
+              fill
+              style={{ objectFit: 'cover' }}
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
@@ -110,17 +132,11 @@ export default function ContactPage() {
                   Feel free to contact us through any of the following channels. Our team is ready to assist you.
                 </p>
                 <div className="space-y-4">
-                  <a
-                    href="tel:+966598769111"
-                    className="flex items-center gap-3 text-printibay-charcoal/80 hover:text-printibay-orange transition-colors"
-                  >
+                  <a href="tel:+966598769111" className="flex items-center gap-3 text-printibay-charcoal/80 hover:text-printibay-orange transition-colors">
                     <Phone className="w-5 h-5 text-printibay-orange" />
                     <span>+966 59 876 9111</span>
                   </a>
-                  <a
-                    href="mailto:cdesign.ksa@gmail.com"
-                    className="flex items-center gap-3 text-printibay-charcoal/80 hover:text-printibay-orange transition-colors"
-                  >
+                  <a href="mailto:cdesign.ksa@gmail.com" className="flex items-center gap-3 text-printibay-charcoal/80 hover:text-printibay-orange transition-colors">
                     <Mail className="w-5 h-5 text-printibay-orange" />
                     <span>cdesign.ksa@gmail.com</span>
                   </a>
@@ -132,10 +148,11 @@ export default function ContactPage() {
               </div>
 
               <div className="bg-white p-6 rounded-lg shadow-lg border border-printibay-gray-medium/20">
-                <h3 className="font-heading text-xl font-bold text-printibay-charcoal mb-4">Business Hours</h3>
+                <h3 className="font-heading text-xl font-bold text-printibay-charcoal mb-4">{businessHours?.title || 'Business Hours'}</h3>
                 <ul className="font-body text-printibay-charcoal/75 space-y-2">
-                  <li>Sunday - Thursday: 9:00 AM - 6:00 PM</li>
-                  <li>Friday - Saturday: Closed</li>
+                  {(businessHours?.lines || ['Sunday - Thursday: 9:00 AM - 6:00 PM','Friday - Saturday: Closed']).map((line, idx) => (
+                    <li key={idx}>{line}</li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -145,65 +162,65 @@ export default function ContactPage() {
               {submitSuccess ? (
                 <div className="py-12 text-center">
                   <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
-                  <h3 className="font-heading text-2xl font-bold text-printibay-charcoal mb-3">Message Sent!</h3>
+                  <h3 className="font-heading text-2xl font-bold text-printibay-charcoal mb-3">{formConfig?.successTitle || 'Message Sent!'}</h3>
                   <p className="font-body text-printibay-charcoal/70 mb-6">
-                    Thank you for contacting us. We will review your message and get back to you as soon as possible.
+                    {formConfig?.successBody || 'Thank you for contacting us. We will review your message and get back to you as soon as possible.'}
                   </p>
                   <Button asChild className="bg-printibay-orange hover:bg-printibay-orange/90 text-white">
-                    <Link href="/">Return to Homepage</Link>
+                    <Link href="/">{formConfig?.successButtonText || 'Return to Homepage'}</Link>
                   </Button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  <h2 className="font-heading text-2xl font-bold text-printibay-charcoal mb-4">Send Us a Message</h2>
+                  <h2 className="font-heading text-2xl font-bold text-printibay-charcoal mb-4">{formConfig?.formTitle || 'Send Us a Message'}</h2>
                   <div>
                     <Label htmlFor="fullName" className="text-printibay-charcoal/90 mb-1 block">
-                      Full Name <span className="text-red-500">*</span>
+                      {formConfig?.fullNameLabel || 'Full Name'} <span className="text-red-500">*</span>
                     </Label>
                     <Input
                       id="fullName"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Your Full Name"
+                      placeholder={formConfig?.fullNamePlaceholder || 'Your Full Name'}
                       required
                       className="border-printibay-gray-medium focus:border-printibay-orange"
                     />
                   </div>
                   <div>
                     <Label htmlFor="email" className="text-printibay-charcoal/90 mb-1 block">
-                      Email Address <span className="text-red-500">*</span>
+                      {formConfig?.emailLabel || 'Email Address'} <span className="text-red-500">*</span>
                     </Label>
                     <Input
                       id="email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="your@email.com"
+                      placeholder={formConfig?.emailPlaceholder || 'your@email.com'}
                       required
                       className="border-printibay-gray-medium focus:border-printibay-orange"
                     />
                   </div>
                   <div>
                     <Label htmlFor="subject" className="text-printibay-charcoal/90 mb-1 block">
-                      Subject
+                      {formConfig?.subjectLabel || 'Subject'}
                     </Label>
                     <Input
                       id="subject"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="Regarding your services..."
+                      placeholder={formConfig?.subjectPlaceholder || 'Regarding your services...'}
                       className="border-printibay-gray-medium focus:border-printibay-orange"
                     />
                   </div>
                   <div>
                     <Label htmlFor="message" className="text-printibay-charcoal/90 mb-1 block">
-                      Your Message <span className="text-red-500">*</span>
+                      {formConfig?.messageLabel || 'Your Message'} <span className="text-red-500">*</span>
                     </Label>
                     <Textarea
                       id="message"
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Type your message here..."
+                      placeholder={formConfig?.messagePlaceholder || 'Type your message here...'}
                       rows={6}
                       required
                       className="border-printibay-gray-medium focus:border-printibay-orange"
@@ -218,10 +235,10 @@ export default function ContactPage() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Sending Message...
+                        {formConfig?.submittingText || 'Sending Message...'}
                       </>
                     ) : (
-                      "Send Message"
+                      formConfig?.submitButtonText || 'Send Message'
                     )}
                   </Button>
                 </form>
@@ -235,17 +252,19 @@ export default function ContactPage() {
       <section className="py-12 md:py-16 bg-printibay-white border-t border-printibay-gray-medium/30">
         <div className="container mx-auto px-4 md:px-6 text-center">
           <h2 className="font-heading text-3xl md:text-4xl font-bold text-printibay-charcoal mb-6">
-            Find Our Location
+            {contactMap?.title || 'Find Our Location'}
           </h2>
-          <p className="font-body text-lg text-printibay-charcoal/80 max-w-xl mx-auto mb-8">
-            Visit us at our office in Saudi Arabia. We look forward to welcoming you.
-          </p>
+          { (contactMap?.subtitle || '').length > 0 && (
+            <p className="font-body text-lg text-printibay-charcoal/80 max-w-xl mx-auto mb-8">
+              {contactMap?.subtitle}
+            </p>
+          )}
           <div className="relative w-full max-w-4xl h-64 md:h-96 mx-auto rounded-xl overflow-hidden shadow-xl border border-printibay-gray-medium/20">
             <Image
-              src="/image.png"
-              alt="Our Location on Map"
-              layout="fill"
-              objectFit="cover"
+              src={contactMap?.mapImage?.url ? (contactMap.mapImage.url.startsWith('http') ? contactMap.mapImage.url : `${process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'}${contactMap.mapImage.url}`) : "/image.png"}
+              alt={contactMap?.mapImage?.alt || "Our Location on Map"}
+              fill
+              style={{ objectFit: 'cover' }}
               priority
             />
             <div className="absolute inset-0 bg-black/10"></div>
@@ -256,11 +275,11 @@ export default function ContactPage() {
                 className="bg-white/90 hover:bg-white text-printibay-charcoal font-semibold px-6 py-3 rounded-full shadow-lg"
               >
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=60+Street+Front+of+ABYAT,+Saudi+Arabia"
+                  href={contactMap?.mapLinkUrl || "https://www.google.com/maps/search/?api=1&query=60+Street+Front+of+ABYAT,+Saudi+Arabia"}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open in Google Maps
+                  {contactMap?.mapLinkText || 'Open in Google Maps'}
                 </a>
               </Button>
             </div>

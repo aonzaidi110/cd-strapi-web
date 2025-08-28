@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { getServiceCategories } from "@/lib/api/services"
 import DynamicServicesContent from "@/components/services/DynamicServicesContent"
+import { getServicesHero } from "@/lib/api/services-hero"
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
@@ -115,7 +116,9 @@ async function ServicesContent() {
   }
 }
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const hero = await getServicesHero()
+
   return (
     <div className="bg-printibay-gray-soft min-h-screen">
       {/* Hero Section */}
@@ -135,18 +138,17 @@ export default function ServicesPage() {
             </BreadcrumbList>
           </Breadcrumb>
           <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-printibay-charcoal mb-6">
-            Our Comprehensive Services
+            {hero?.title || 'Our Comprehensive Services'}
           </h1>
           <p className="font-body text-lg md:text-xl text-printibay-charcoal/80 max-w-3xl mx-auto mb-8">
-            Creative Design offers a full spectrum of printing, branding, and fabrication services to meet the diverse
-            needs of businesses across Saudi Arabia. Discover how we can bring your vision to life.
+            {hero?.subtitle || 'Creative Design offers a full spectrum of printing, branding, and fabrication services to meet the diverse\n            needs of businesses across Saudi Arabia. Discover how we can bring your vision to life.'}
           </p>
           <div className="relative w-full max-w-4xl h-64 md:h-80 mx-auto rounded-xl overflow-hidden shadow-xl border border-printibay-gray-medium/20">
             <Image
-              src="/placeholder.svg?width=1000&height=400"
-              alt="Creative Design Services Overview"
-              layout="fill"
-              objectFit="cover"
+              src={hero?.bannerImage?.url ? (hero.bannerImage.url.startsWith('http') ? hero.bannerImage.url : `${process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'}${hero.bannerImage.url}`) : "/placeholder.svg?width=1000&height=400"}
+              alt={hero?.bannerImage?.alt || "Creative Design Services Overview"}
+              fill
+              style={{ objectFit: 'cover' }}
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>

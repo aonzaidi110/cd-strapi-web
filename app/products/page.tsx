@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { getProductCategories } from "@/lib/api/product-catalog"
 import DynamicProductsContent from "@/components/products/DynamicProductsContent"
+import { getProductsHero } from "@/lib/api/products-hero"
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic'
@@ -101,7 +102,9 @@ async function ProductsContent() {
   }
 }
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const hero = await getProductsHero()
+
   return (
     <div className="bg-printibay-gray-soft min-h-screen">
       <section className="relative bg-printibay-white pt-12 pb-16 md:pt-16 md:pb-24 border-b border-printibay-gray-medium/30">
@@ -120,17 +123,17 @@ export default function ProductsPage() {
             </BreadcrumbList>
           </Breadcrumb>
           <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-printibay-charcoal mb-6">
-            Our Product Catalog
+            {hero?.title || 'Our Product Catalog'}
           </h1>
           <p className="font-body text-lg md:text-xl text-printibay-charcoal/80 max-w-3xl mx-auto mb-8">
-            Explore our comprehensive range of custom products and services designed to elevate your brand and meet your business needs.
+            {hero?.subtitle || 'Explore our comprehensive range of custom products and services designed to elevate your brand and meet your business needs.'}
           </p>
           <div className="relative w-full max-w-4xl h-64 md:h-80 mx-auto rounded-xl overflow-hidden shadow-xl border border-printibay-gray-medium/20">
             <Image
-              src="/placeholder.svg?width=1000&height=400"
-              alt="Creative Design Products Overview"
-              layout="fill"
-              objectFit="cover"
+              src={hero?.bannerImage?.url ? (hero.bannerImage.url.startsWith('http') ? hero.bannerImage.url : `${process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'}${hero.bannerImage.url}`) : "/placeholder.svg?width=1000&height=400"}
+              alt={hero?.bannerImage?.alt || "Creative Design Products Overview"}
+              fill
+              style={{ objectFit: 'cover' }}
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
