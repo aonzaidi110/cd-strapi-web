@@ -3,49 +3,42 @@
 import Link from "next/link"
 import type React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tag, Truck, Printer } from "lucide-react"
+import { Tag, Truck, Printer, Package } from "lucide-react"
 import { useState, useEffect } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getServiceCategoriesClient } from "@/lib/api/services"
+import type { ServiceCategory } from "@/lib/types/service"
 
-interface ServiceItem {
-  icon: React.ElementType
-  title: string
-  description: string
-  link: string
+// Map icon names from Strapi to Lucide React components
+const iconMap: Record<string, React.ElementType> = {
+	Tag,
+	Truck,
+	Printer,
 }
 
-const servicesData: ServiceItem[] = [
-  {
-    icon: Tag,
-    title: "Phenolic Tags & Engraved Metals",
-    description:
-      "Heat/chemical resistant tags in brass, nickel, stainless steel for industrial and commercial applications.",
-    link: "/services#engraving",
-  },
-  {
-    icon: Truck,
-    title: "Vehicle Branding",
-    description:
-      "Car, truck, and van wraps with high-resolution decals & full skins to maximize your brand's mobility.",
-    link: "/services#vehicle-branding",
-  },
-  {
-    icon: Printer,
-    title: "Business & Commercial Prints",
-    description:
-      "Flyers, acrylics, signage, custom packaging, and impactful wall branding solutions for all business needs.",
-    link: "/services#commercial-printing",
-  },
-]
+const getIconByName = (name?: string): React.ElementType => {
+	return (name && iconMap[name]) || Package
+}
 
 export default function ServicesOverview() {
   const [isLoading, setIsLoading] = useState(true)
+  const [categories, setCategories] = useState<ServiceCategory[]>([])
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 2500) // Simulate loading time
-    return () => clearTimeout(timer)
+    let cancelled = false
+    ;(async () => {
+      try {
+        const { categories: cats } = await getServiceCategoriesClient({ pageSize: 3, sort: "displayOrder:asc,createdAt:desc" })
+        if (!cancelled) setCategories(cats || [])
+      } catch (e) {
+        if (!cancelled) setCategories([])
+      } finally {
+        if (!cancelled) setIsLoading(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   if (isLoading) {
@@ -100,8 +93,11 @@ export default function ServicesOverview() {
         </div>
 
         <div className="grid md:grid-cols-3 gap-8 md:gap-10">
-          {servicesData.map((service, index) => (
-            <Link href={service.link} key={service.title} className="group block h-full">
+          {categories.map((category, index) => {
+            const Icon = getIconByName(category.icon)
+            const link = `/services#${category.slug}`
+            return (
+            <Link href={link} key={category.id} className="group block h-full">
               <Card className="h-full shadow-lg hover:shadow-2xl transition-all duration-500 ease-out transform hover:-translate-y-2 border-0 bg-white/80 backdrop-blur-sm overflow-hidden relative">
                 {/* Card number indicator */}
                 <div className="absolute top-4 right-4 w-10 h-10 bg-gradient-to-br from-printibay-orange to-printibay-orange/80 text-white font-bold text-sm flex items-center justify-center rounded-full shadow-lg">
@@ -113,16 +109,16 @@ export default function ServicesOverview() {
 
                 <CardHeader className="pb-6 pt-8">
                   <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-gradient-to-br from-printibay-orange/10 to-printibay-orange/5 mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg">
-                    <service.icon className="w-8 h-8 text-printibay-orange" strokeWidth={1.5} />
+                    <Icon className="w-8 h-8 text-printibay-orange" strokeWidth={1.5} />
                   </div>
                   <CardTitle className="font-heading text-2xl md:text-3xl font-bold text-printibay-charcoal group-hover:text-printibay-orange transition-colors duration-300 leading-tight">
-                    {service.title}
+                    {category.name}
                   </CardTitle>
                 </CardHeader>
 
                 <CardContent className="flex-grow pt-0">
                   <p className="font-body text-base text-printibay-charcoal/70 leading-relaxed mb-6">
-                    {service.description}
+                    {category.description}
                   </p>
 
                   {/* Call to action indicator */}
@@ -138,7 +134,8 @@ export default function ServicesOverview() {
                 <div className="absolute inset-0 bg-gradient-to-t from-printibay-orange/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
               </Card>
             </Link>
-          ))}
+            )
+          })}
         </div>
 
         {/* Bottom decorative element */}
